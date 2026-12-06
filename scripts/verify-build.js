@@ -20,7 +20,7 @@ async function runTest(name, fn) {
 
 async function runAllTests() {
   console.log("====================================================================");
-  console.log("🛡️ ЗАПУСК АВТОМАТИЧЕСКИХ ТЕСТОВ MARKENS v31.21.2 (OTA + SECURITY + VOICE + RUST)");
+  console.log("🛡️ ЗАПУСК АВТОМАТИЧЕСКИХ ТЕСТОВ MARKENS v31.21.3 (OTA + SECURITY + VOICE + RUST)");
   console.log("====================================================================");
 
   // 1. Синтаксическая проверка main.js, preload.js и verify-build.js
@@ -31,9 +31,9 @@ async function runAllTests() {
   });
 
   // 2. Проверка package.json и привязки к репозиторию marksambor0-hue/markensmasanger
-  await runTest("Проверка package.json (v31.21.2, marksambor0-hue/markensmasanger, electron-updater, asInvoker)", () => {
+  await runTest("Проверка package.json (v31.21.3, marksambor0-hue/markensmasanger, electron-updater, asInvoker)", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
-    assert.strictEqual(pkg.version, "31.21.2");
+    assert.strictEqual(pkg.version, "31.21.3");
     assert.ok(pkg.dependencies && pkg.dependencies["electron-updater"], "Должен быть подключен electron-updater");
     assert.strictEqual(pkg.build.win.requestedExecutionLevel, "asInvoker", "Должен быть установлен requestedExecutionLevel: asInvoker");
     assert.strictEqual(pkg.build.publish[0].owner, "marksambor0-hue");
@@ -85,13 +85,40 @@ async function runAllTests() {
     assert.ok(mainCode.includes(":Zone.Identifier"), "main.js должен очищать Zone.Identifier при скачивании файлов");
   });
 
-  // 6. Модульный тест MarkensUpdaterService и загрузчика ota_latest_index.html в main.js
+  // 6. Only the trusted local MARKENS renderer may request media, notifications and clipboard writes.
+  await runTest("Electron permissions: только локальный MARKENS renderer и разрешённые функции", () => {
+    const { isLocalMarkensFileUrl, isAllowedMarkensPermission } = require(path.join(rootDir, "main.js"));
+    assert.strictEqual(isLocalMarkensFileUrl("file:///C:/Apps/MARKENS/index.html"), true);
+    assert.strictEqual(isLocalMarkensFileUrl("file://"), true);
+    assert.strictEqual(isLocalMarkensFileUrl("https://example.com/index.html"), false);
+    assert.strictEqual(isLocalMarkensFileUrl("file://evil.example/index.html"), false);
+
+    assert.strictEqual(isAllowedMarkensPermission("media", "file://", true, true), true);
+    assert.strictEqual(isAllowedMarkensPermission("display-capture", "file:///C:/Apps/MARKENS/index.html", true, true), true);
+    assert.strictEqual(isAllowedMarkensPermission("notifications", "file://", true, true), true);
+    assert.strictEqual(isAllowedMarkensPermission("clipboard-sanitized-write", "file://", true, true), true);
+    assert.strictEqual(isAllowedMarkensPermission("geolocation", "file://", true, true), false);
+    assert.strictEqual(isAllowedMarkensPermission("usb", "file://", true, true), false);
+    assert.strictEqual(isAllowedMarkensPermission("media", "https://example.com", true, true), false);
+    assert.strictEqual(isAllowedMarkensPermission("media", "file://", false, true), false);
+    assert.strictEqual(isAllowedMarkensPermission("media", "file://", true, false), false);
+
+    const mainCode = fs.readFileSync(path.join(rootDir, "main.js"), "utf8");
+    assert.ok(mainCode.includes("session.defaultSession.setPermissionRequestHandler"));
+    assert.ok(mainCode.includes("session.defaultSession.setPermissionCheckHandler"));
+    assert.ok(mainCode.includes("callback(allowed)"), "Unknown permissions must be denied");
+    assert.ok(mainCode.includes("dialog.showMessageBox"), "Screen sharing must show a native source picker");
+    assert.ok(mainCode.includes("callback(null)"), "Canceled screen sharing must be denied");
+    assert.ok(!mainCode.includes("callback({ video: sources[0]"), "Screen sharing must never silently select the first source");
+  });
+
+  // 7. Модульный тест MarkensUpdaterService и загрузчика ota_latest_index.html в main.js
   await runTest("Модульный тест MarkensUpdaterService и загрузчика resolveBestStartupHtmlPath в main.js", async () => {
     const { MarkensUpdaterService, compareSemVer, extractScriptTimestampFromHtml, isValidOtaHtmlDocument } = require(path.join(rootDir, "main.js"));
-    assert.strictEqual(compareSemVer("31.21.2", "31.10.23"), 1);
-    assert.strictEqual(compareSemVer("31.0.0", "31.21.2"), -1);
+    assert.strictEqual(compareSemVer("31.21.3", "31.10.23"), 1);
+    assert.strictEqual(compareSemVer("31.0.0", "31.21.3"), -1);
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.strictEqual(extractScriptTimestampFromHtml(html), 1801500000002);
+    assert.strictEqual(extractScriptTimestampFromHtml(html), 1801500000003);
     assert.strictEqual(isValidOtaHtmlDocument(html), true);
 
     const handlers = {};
@@ -101,7 +128,7 @@ async function runAllTests() {
       downloadUpdate: async () => { handlers["update-downloaded"]({ version: "31.22.0" }); },
       quitAndInstall: () => {}
     };
-    const svc = new MarkensUpdaterService({ currentVersion: "31.21.2", autoUpdater: fakeAu });
+    const svc = new MarkensUpdaterService({ currentVersion: "31.21.3", autoUpdater: fakeAu });
     await svc.checkForUpdates();
     assert.strictEqual(svc.state.status, "available");
     await svc.downloadUpdate();
@@ -109,7 +136,7 @@ async function runAllTests() {
     assert.strictEqual(svc.quitAndInstall(), true);
   });
 
-  // 7. Интеграционный тест синтаксической валидности встроенного JS в index.html
+  // 8. Интеграционный тест синтаксической валидности встроенного JS в index.html
   await runTest("Интеграционный тест UI-клиента (index.html): синтаксическая валидность встроенного JS", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const m = html.match(/<script>([\s\S]*?)<\/script>/i);
@@ -117,8 +144,8 @@ async function runAllTests() {
     new Function(m[1]);
   });
 
-  // 8. Проверка реального монтирования OTA-обновлений без фальшивой подмены версии (Root-Cause Fix #1)
-  await runTest("Исправление вечного цикла и подмены версии OTA (v31.21.2): реальное монтирование cachedOtaHtml и ota_latest_index.html", () => {
+  // 9. Проверка реального монтирования OTA-обновлений без фальшивой подмены версии (Root-Cause Fix #1)
+  await runTest("Исправление вечного цикла и подмены версии OTA (v31.21.3): реальное монтирование cachedOtaHtml и ota_latest_index.html", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const mainCode = fs.readFileSync(path.join(rootDir, "main.js"), "utf8");
     assert.ok(!html.includes("window.__installedAppVersion = savedVer;"), "Запрещено подменять __installedAppVersion старым значением savedVer из localStorage без реального монтирования кода!");
@@ -127,8 +154,8 @@ async function runAllTests() {
     assert.ok(mainCode.includes("ota_latest_index.html") && mainCode.includes("writeOtaHtmlAtomically") && mainCode.includes("rollbackBrokenOta"), "main.js обязан атомарно сохранять OTA с защитой от сбоя и откатом");
   });
 
-  // 9. Проверка полной изоляции аккаунтов, друзей и личных переписок dm_* (Root-Cause Fix #2)
-  await runTest("Полная изоляция аккаунтов и ЛС (v31.21.2): старт с Гостя, getAccountScopedStorageKey, canCurrentUserAccessChannel и сброс пустых друзей", () => {
+  // 10. Проверка полной изоляции аккаунтов, друзей и личных переписок dm_* (Root-Cause Fix #2)
+  await runTest("Полная изоляция аккаунтов и ЛС (v31.21.3): старт с Гостя, getAccountScopedStorageKey, canCurrentUserAccessChannel и сброс пустых друзей", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const rulesObj = JSON.parse(fs.readFileSync(path.join(rootDir, "database.rules.json"), "utf8"));
     assert.ok(html.includes('var currentUser = { name: "Гость", isOwner: false'), "По умолчанию до входа должен быть профиль Гость без прав Создателя");
@@ -168,8 +195,8 @@ async function runAllTests() {
     assert.strictEqual(wasm_voice_energy_sum(0, 4), 60);
   });
 
-  // 11. Проверка отсутствия APK / Android / мобильной нижней панели и нативных prompt/confirm/alert
-  await runTest("Чистота ПК-интерфейса (v31.21.2): отсутствие APK/Android, мобильной панели и блокирующих prompt/alert", () => {
+  // 12. Проверка отсутствия APK / Android / мобильной нижней панели и нативных prompt/confirm/alert
+  await runTest("Чистота ПК-интерфейса (v31.21.3): отсутствие APK/Android, мобильной панели и блокирующих prompt/alert", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(!/\b(?:android|webapk|apk)\b|androidInstallModal|androidBottomNav|btnInstallAndroidWebApk/i.test(html), "В коде ПК-приложения index.html не должно быть никаких упоминаний Android или APK!");
     assert.ok(!html.includes("selManualDeviceMode") && !html.includes("setMobileMode"), "Переключатель мобильного режима должен быть полностью убран");
@@ -188,7 +215,7 @@ async function runAllTests() {
 
 
   // 11. Проверка пакета глубокой защиты (отсутствие открытых passwordHash в /accounts, блокировка SVG XSS и 8 МБ, E2EE чата, фильтр удалённых сообщений и 60с лимит голосовых)
-  await runTest("Глубокая защита (v31.21.2): изоляция хешей в /secret_tokens_v31, блокировка SVG XSS и лимит 8 МБ, E2EE чата, фильтр удалённых и 60с лимит голосовых", () => {
+  await runTest("Глубокая защита (v31.21.3): изоляция хешей в /secret_tokens_v31, блокировка SVG XSS и лимит 8 МБ, E2EE чата, фильтр удалённых и 60с лимит голосовых", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(html.includes("/secret_tokens_v31/") && html.includes("delete parsed.passwordHash;"), "Парольные хеши должны сохраняться в /secret_tokens_v31 и автоматически вырезаться из публичного /accounts");
     assert.ok(html.includes("MAX_CHAT_ATTACHMENT_BYTES = 8 * 1024 * 1024") && html.includes("data:image\\/svg\\+xml"), "Должна работать блокировка .svg/скриптов и лимит 8 МБ на вложения в чате");
@@ -199,7 +226,7 @@ async function runAllTests() {
 
 
   // 12. Полная проверка всех восстановленных функций (группы, инвайты, чёрный список, поповер 0-200%, WebRTC + Relay, Steam, роли, лимит 3 релизов и 0 нативных prompt/confirm/alert)
-  await runTest("Полный комплект функций MARKENS v31.21.2: группы (+), инвайты, /blocks_v31, WebAudio 200%, Relay, Steam, роли и 0 prompt/alert", () => {
+  await runTest("Полный комплект функций MARKENS v31.21.3: группы (+), инвайты, /blocks_v31, WebAudio 200%, Relay, Steam, роли и 0 prompt/alert", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const requiredTokens = [
       'id="createGroupModal"', 'id="incomingGroupInviteBanner"', 'id="wpNativeVid"',
@@ -221,8 +248,8 @@ async function runAllTests() {
 
   console.log("====================================================================");
 
-  // 13. Проверка защиты от раздвоения интерфейса (deduplicateAppLayoutDom) и всех 15 дополнительных модулей переписки (v31.21.2)
-  await runTest("Защита от раздвоения экрана при OTA (deduplicateAppLayoutDom) и полный набор из 15 модулей переписки (v31.21.2)", () => {
+  // 13. Проверка защиты от раздвоения интерфейса (deduplicateAppLayoutDom) и всех 15 дополнительных модулей переписки (v31.21.3)
+  await runTest("Защита от раздвоения экрана при OTA (deduplicateAppLayoutDom) и полный набор из 15 модулей переписки (v31.21.3)", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const requiredV31_11_2 = [
       "function deduplicateAppLayoutDom()",
@@ -243,7 +270,7 @@ async function runAllTests() {
       "target.votedBy[myKey]"
     ];
     for (const token of requiredV31_11_2) {
-      assert.ok(html.includes(token), "Отсутствует обязательный модуль v31.21.2: " + token);
+      assert.ok(html.includes(token), "Отсутствует обязательный модуль v31.21.3: " + token);
     }
   });
 
@@ -374,8 +401,8 @@ async function runAllTests() {
     assert.strictEqual(api.isValidIncomingDmCall(base, "alice_bob", "bob", now), false);
   });
 
-  // 19. Проверка полного комплекта всех 64 модулей из видеоролика (v31.10.10 .. v31.21.2) и Pre-Body защиты от раздвоения
-  await runTest("Полный комплект всех функций из видеоролика (v31.10.10 .. v31.21.2) и Pre-Body защита markensPreBodyDedupGuard", () => {
+  // 19. Проверка полного комплекта всех 64 модулей из видеоролика (v31.10.10 .. v31.21.3) и Pre-Body защиты от раздвоения
+  await runTest("Полный комплект всех функций из видеоролика (v31.10.10 .. v31.21.3) и Pre-Body защита markensPreBodyDedupGuard", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const requiredVideoTokens = [
       "id=\"markensPreBodyDedupGuard\"",
@@ -412,7 +439,7 @@ async function runAllTests() {
 
 runAllTests();
 
-// v31.21.2 WebRTC TURN + Signaling + IIFE Integrity Checks
+// v31.21.3 WebRTC TURN + Signaling + IIFE Integrity Checks
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -424,10 +451,10 @@ runAllTests();
   assert.ok(html.includes('function renderGuildsRailGroups('), 'renderGuildsRailGroups must be defined');
   assert.ok(html.includes('function joinVoiceRoomById('), 'joinVoiceRoomById must be defined');
   assert.ok(html.includes('const setRegInterval = registerMarkensInterval'), 'setRegInterval alias must exist');
-  console.log('  ✅ [PASS] v31.21.2 WebRTC TURN + Core Integrity checks');
+  console.log('  ✅ [PASS] v31.21.3 WebRTC TURN + Core Integrity checks');
 })();
 
-// v31.21.2 Calls Overhaul Verification
+// v31.21.3 Calls Overhaul Verification
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -437,10 +464,10 @@ runAllTests();
   assert.ok(html.includes('activeDmCall.isCaller || activeDmCall.state === "connected"'), 'Callee must not pre-accept WebRTC before clicking Accept');
   assert.ok(html.includes('btnRunCallDiagnostics') && html.includes('selAudioOutput'), 'Call diagnostics and speaker selector must exist');
   assert.ok(html.includes('stun:stun.sipnet.ru:3478'), 'Regional STUN server must be included');
-  console.log('  ✅ [PASS] v31.21.2 Calls Overhaul checks');
+  console.log('  ✅ [PASS] v31.21.3 Calls Overhaul checks');
 })();
 
-// v31.21.2 Realtime SSE Calls + Native Atomic Anti-Downgrade OTA Checks
+// v31.21.3 Realtime SSE Calls + Native Atomic Anti-Downgrade OTA Checks
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -453,10 +480,10 @@ runAllTests();
   assert.ok(html.includes('hpfAlpha = 0.967'), '85Hz high-pass filter & soft limiter must be in PCM relay');
   assert.ok(mainJs.includes('writeOtaHtmlAtomically') && mainJs.includes('checkAndDownloadNativeCloudOta'), 'main.js must run native atomic background OTA');
   assert.ok(mainJs.includes('markens:incoming-call'), 'main.js must handle native incoming call notification');
-  console.log('  ✅ [PASS] v31.21.2 Calls SSE + Native Atomic OTA checks');
+  console.log('  ✅ [PASS] v31.21.3 Calls SSE + Native Atomic OTA checks');
 })();
 
-// v31.21.2 Discord Voice Room Video & Streams Grid Checks
+// v31.21.3 Discord Voice Room Video & Streams Grid Checks
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -465,10 +492,10 @@ runAllTests();
   assert.ok(html.includes('id="voiceStageGridView"') && html.includes('id="vgTilesGrid"') && html.includes('id="vgSpotlightSlot"'), 'Discord voice stage grid DOM must exist');
   assert.ok(html.includes('function renderVoiceRoomStageGrid(') && html.includes('function registerRemoteVoicePeerVideoTrack('), 'Multi-peer voice grid controller must exist');
   assert.ok(html.includes('function syncTypedVideoTrackToAllPeers(') && html.includes('scrSender.__videoRole = "screen"'), 'Simultaneous cam + screen WebRTC multi-track senders must exist');
-  console.log('  ✅ [PASS] v31.21.2 Discord Voice Video & Streams Grid checks');
+  console.log('  ✅ [PASS] v31.21.3 Discord Voice Video & Streams Grid checks');
 })();
 
-// v31.21.2 Permanent Voice Reliability + Zero Clock Skew + Clean Discord UI Checks
+// v31.21.3 Permanent Voice Reliability + Zero Clock Skew + Clean Discord UI Checks
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -480,10 +507,10 @@ runAllTests();
   assert.ok(html.includes('window.__voiceRoomsEventSource') && html.includes('window.__pcSetupLock'), 'Voice room SSE & per-peer setup lock must exist');
   assert.ok(html.includes('showUserPopout(currentVolumeTargetUser, e)') && !html.includes('openUserPopout('), 'No undeclared openUserPopout call');
   assert.ok(html.includes('--brand: #5865f2;') && html.includes('--bg-primary: #313338;'), 'Clean matte Discord theme palette must be active');
-  console.log('  ✅ [PASS] v31.21.2 Permanent Voice Reliability + Clean Discord UI checks');
+  console.log('  ✅ [PASS] v31.21.3 Permanent Voice Reliability + Clean Discord UI checks');
 })();
 
-// v31.21.2 Dual-Engine Auto-Updater (3-Source OTA + Crash Rollback + electron-updater + GitHub Actions) Checks
+// v31.21.3 Dual-Engine Auto-Updater (3-Source OTA + Crash Rollback + electron-updater + GitHub Actions) Checks
 (function() {
   const fs = require('fs');
   const path = require('path');
@@ -500,5 +527,5 @@ runAllTests();
   assert.ok(mainJs.includes('au.autoDownload = true;') && mainJs.includes('updaterService.checkForUpdates()'), 'electron-updater must auto-check and auto-download .exe updates');
   assert.ok(preloadJs.includes('checkNativeOtaNow') && preloadJs.includes('confirmOtaBootHealthy') && preloadJs.includes('onOtaProgress'), 'preload.js must expose OTA progress and health IPC');
   assert.ok(html.includes('startOtaRealtimeSseListener') && html.includes('onUpdaterStatus') && html.includes('isPayloadGenuinelyNewer'), 'index.html must wire SSE OTA, anti-fake-update guard, and electron-updater UI');
-  console.log('  ✅ [PASS] v31.21.2 Dual-Engine Auto-Updater checks');
+  console.log('  ✅ [PASS] v31.21.3 Dual-Engine Auto-Updater checks');
 })();
