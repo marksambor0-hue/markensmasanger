@@ -3,8 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('markensDesktop', {
   isDesktopApp: true,
   platform: process.platform,
-  version: '31.21.1',
-  buildTs: 1801500000001,
+  version: '31.21.2',
+  buildTs: 1801500000002,
   onToggleMic: (cb) => {
     ipcRenderer.removeAllListeners('markens:toggle-mic');
     ipcRenderer.on('markens:toggle-mic', () => cb());
