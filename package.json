@@ -1,7 +1,7 @@
 {
   "name": "markens-messenger",
-  "version": "31.21.2",
-  "description": "MARKENS Messenger v31.21.2 — надёжная доставка сообщений и стабильность личных звонков для Windows 10/11 x64",
+  "version": "31.21.3",
+  "description": "MARKENS Messenger v31.21.3 — ограниченные Electron-разрешения и безопасный выбор окна для демонстрации экрана",
   "main": "main.js",
   "author": "markens",
   "license": "MIT",
