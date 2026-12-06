@@ -59,9 +59,13 @@ async function runAllTests() {
     assert.strictEqual(preloadVersion[1], pkg.version);
     assert.strictEqual(Number(embeddedTs[1]), Number(mainTs[1]));
     assert.strictEqual(Number(embeddedTs[1]), Number(preloadTs[1]));
-    const embeddedFilesMatch = html.match(/const EMBEDDED_GITHUB_PROJECT_FILES = (\{[\s\S]*?\});/);
-    assert.ok(embeddedFilesMatch, "Встроенная копия файлов проекта должна существовать");
-    const embeddedFiles = JSON.parse(embeddedFilesMatch[1]);
+    const embeddedMarker = "const EMBEDDED_GITHUB_PROJECT_FILES = ";
+    const embeddedStart = html.indexOf(embeddedMarker);
+    const embeddedValueStart = embeddedStart + embeddedMarker.length;
+    const embeddedEnd = html.indexOf(";\n", embeddedValueStart);
+    assert.ok(embeddedStart >= 0 && embeddedEnd > embeddedValueStart,
+      "Встроенная копия файлов проекта должна существовать");
+    const embeddedFiles = JSON.parse(html.slice(embeddedValueStart, embeddedEnd).trim());
     assert.strictEqual(JSON.parse(embeddedFiles["package.json"]).version, pkg.version,
       "Встроенный package.json должен совпадать с релизной версией");
     assert.ok(embeddedFiles["main.js"].includes("dialog.showMessageBox") &&
