@@ -7832,6 +7832,7 @@
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         if (window.__stagedMediaAttachment) {
+          if (!isCurrentUserAuthenticated() || (typeof canAttachOrWriteInActiveChat === "function" && !canAttachOrWriteInActiveChat())) return;
           const att = window.__stagedMediaAttachment;
           clearStagedMedia();
           sendChatMessage(chatInput.value.trim(), att.url, att.type, att.name, att.size);
@@ -8907,7 +8908,7 @@
       if (typeof packet.from !== "string" || packet.from.trim().toLowerCase() !== peerLow) return false;
       if (typeof packet.to !== "string" || packet.to.trim().toLowerCase() !== localLow) return false;
       if (typeof packet.sdp !== "string" || packet.sdp.length < 10 || packet.sdp.length > 65536) return false;
-      if (!/^v=0(?:\\r?\\n)/.test(packet.sdp) || !/(?:^|\\r?\\n)m=(?:audio|video)\\s/m.test(packet.sdp)) return false;
+      if (!packet.sdp.startsWith("v=0") || (!packet.sdp.includes("m=audio ") && !packet.sdp.includes("m=video "))) return false;
       const ts = Number(packet.ts);
       if (!Number.isFinite(ts) || ts <= 0 || ts > now + 5000 || now - ts > 300000 || now - ts < -5000) return false;
       if (packet.offerId !== undefined && packet.offerId !== null && (typeof packet.offerId !== "string" || packet.offerId.length > 128)) return false;
