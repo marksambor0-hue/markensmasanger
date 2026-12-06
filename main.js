@@ -6,8 +6,8 @@ const fs = require('fs');
 const https = require('https');
 const { exec } = require('child_process');
 
-const APP_BUNDLED_VERSION = '31.21.3';
-const APP_BUNDLED_TS = 1801500000003;
+const APP_BUNDLED_VERSION = '31.21.4';
+const APP_BUNDLED_TS = 1801500000004;
 
 const MARKENS_ALLOWED_RENDERER_PERMISSIONS = new Set([
   'media',
