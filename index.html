@@ -10000,6 +10000,19 @@
       if (uvp && !uvp.contains(e.target)) uvp.style.display = "none";
     });
 
+    // When Firebase SSE is healthy, only run a low-frequency fallback poll.
+    // If SSE is unavailable or reconnecting, return to the fast 2-second fallback.
+    function isDmCallsFallbackCheckDue(sseConnected, lastCheckTs, now = Date.now()) {
+      const connectedIntervalMs = 15000;
+      const disconnectedIntervalMs = 2000;
+      const last = Number(lastCheckTs || 0);
+      if (!Number.isFinite(last) || last <= 0) return true;
+      return now - last >= (sseConnected ? connectedIntervalMs : disconnectedIntervalMs);
+    }
+    window.isDmCallsFallbackCheckDue = isDmCallsFallbackCheckDue;
+    window.__dmCallsSseConnected = Boolean(window.__dmCallsSseConnected);
+    window.__dmCallsLastFallbackCheckTs = Number(window.__dmCallsLastFallbackCheckTs || 0);
+
     // Instant Firebase SSE listener for incoming DM calls (<150ms ring!) + 2s polling fallback
     function startDmCallsSseListener() {
       try {
@@ -10008,20 +10021,30 @@
           try { window.__dmCallsEventSource.close(); } catch (_e) {}
         }
         const es = new EventSource(`${DB_URL}/dm_calls_v25.json`);
+        window.__dmCallsSseConnected = false;
         const onCallEvt = () => { if (isCurrentUserAuthenticated()) checkIncomingDmCalls(); };
+        es.addEventListener("open", () => { window.__dmCallsSseConnected = true; });
         es.addEventListener("put", onCallEvt);
         es.addEventListener("patch", onCallEvt);
         es.onerror = () => {
+          window.__dmCallsSseConnected = false;
           try { es.close(); } catch (_e) {}
           window.__dmCallsEventSource = null;
           setTimeout(startDmCallsSseListener, 12000);
         };
         window.__dmCallsEventSource = es;
-      } catch (_e) {}
+      } catch (_e) {
+        window.__dmCallsSseConnected = false;
+      }
     }
     setTimeout(startDmCallsSseListener, 900);
-    // Periodic fallback check for DM calls
-    registerMarkensInterval(checkIncomingDmCalls, 2000);
+    // Fast fallback during outages; 15-second safety poll while realtime SSE is healthy.
+    registerMarkensInterval(() => {
+      const now = Date.now();
+      if (!isDmCallsFallbackCheckDue(window.__dmCallsSseConnected, window.__dmCallsLastFallbackCheckTs, now)) return;
+      window.__dmCallsLastFallbackCheckTs = now;
+      checkIncomingDmCalls();
+    }, 2000);
 
     // USER DOCK & SETTINGS
         // --- DISCORD-STYLE COMPACT USER DOCK (MIC, DEAFEN, SETTINGS & PROFILE) ---
