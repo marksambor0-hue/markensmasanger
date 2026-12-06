@@ -62,7 +62,7 @@ async function runAllTests() {
     const embeddedMarker = "const EMBEDDED_GITHUB_PROJECT_FILES = ";
     const embeddedStart = html.indexOf(embeddedMarker);
     const embeddedValueStart = embeddedStart + embeddedMarker.length;
-    const embeddedEndMatch = html.slice(embeddedValueStart).match(/;\\r?\\n/);
+    const embeddedEndMatch = html.slice(embeddedValueStart).match(/;\r?\n/);
     const embeddedEnd = embeddedEndMatch ? embeddedValueStart + embeddedEndMatch.index : -1;
     assert.ok(embeddedStart >= 0 && embeddedEnd > embeddedValueStart,
       "Встроенная копия файлов проекта должна существовать");
