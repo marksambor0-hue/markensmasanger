@@ -192,7 +192,7 @@ async function runAllTests() {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(html.includes("/secret_tokens_v31/") && html.includes("delete parsed.passwordHash;"), "Парольные хеши должны сохраняться в /secret_tokens_v31 и автоматически вырезаться из публичного /accounts");
     assert.ok(html.includes("MAX_CHAT_ATTACHMENT_BYTES = 8 * 1024 * 1024") && html.includes("data:image\\/svg\\+xml"), "Должна работать блокировка .svg/скриптов и лимит 8 МБ на вложения в чате");
-    assert.ok(html.includes("function recordLocallyDeletedMsgId(msgId)") && html.includes("window.__locallyDeletedMsgIds.has(String(m.id))"), "Удалённые сообщения не должны воскресать при следующем опросе Firebase");
+    assert.ok(html.includes("function recordLocallyDeletedMsgId(msgId)") && html.includes("function mergeCloudMessagesWithPending(") && html.includes("if (deleted.has(id)) return;") && html.includes("mergeCloudMessagesWithPending(cloudList, prevList, window.__locallyDeletedMsgIds)"), "Удалённые сообщения не должны воскресать при следующем опросе Firebase");
     assert.ok(html.includes("data-replytargetid=") && html.includes("targetRow.scrollIntoView"), "Цитаты ответов должны быть кликабельными с плавной прокруткой к исходному сообщению");
     assert.ok(html.includes("Достигнут лимит голосового сообщения (60 сек)"), "Запись голосовых сообщений должна быть защищена 60-секундным авто-таймером");
   });
