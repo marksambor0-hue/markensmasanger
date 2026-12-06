@@ -2356,6 +2356,57 @@
       padding: 2px 6px;
       letter-spacing: 0.01em;
     }
+
+    /* MARKENS visual refresh: familiar dark layout with a cleaner graphite finish. */
+    :root {
+      --bg-tertiary:#1c2029; --bg-secondary:#242a35; --bg-secondary-alt:#202630;
+      --bg-primary:#2a303c; --bg-modifier-hover:#343c4a; --bg-modifier-active:#3b4658;
+      --bg-floating:#171b23; --text-normal:#e1e6ee; --text-header:#f7f9fc;
+      --text-muted:#9ca8b8; --brand:#7185ff; --brand-hover:#6075f0;
+      --green:#39bd82; --green-btn:#249965; --divider:#3c4655;
+    }
+    body {
+      background-image:radial-gradient(ellipse at 12% 0%,rgba(113,133,255,.07),transparent 42%),
+                       radial-gradient(ellipse at 95% 100%,rgba(57,189,130,.035),transparent 36%);
+    }
+    .guilds-rail { background:linear-gradient(180deg,#1d222d 0%,#171b24 100%);border-right:1px solid rgba(255,255,255,.045); }
+    .sidebar-col { background:linear-gradient(180deg,#232a35 0%,#202630 100%);border-right:1px solid rgba(255,255,255,.045); }
+    .sidebar-header { border-bottom:1px solid rgba(255,255,255,.055); }
+    .guild-btn { border:1px solid rgba(255,255,255,.055);box-shadow:0 2px 8px rgba(0,0,0,.12); }
+    .guild-item.active .guild-btn,.guild-item:hover .guild-btn { box-shadow:0 5px 16px rgba(93,111,255,.22); }
+    .nav-row,.dm-row,.vc-row { border-radius:8px;transition:background-color .16s ease,color .16s ease,transform .16s ease; }
+    .nav-row:hover,.dm-row:hover,.vc-row:hover { transform:translateX(1px); }
+    .icon-btn,.composer-icon-btn,.vg-top-btn,.vg-ctrl-btn,.rtc-btn,.sb-btn {
+      border-radius:8px;transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+    }
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible {
+      outline:2px solid rgba(113,133,255,.9);outline-offset:2px;
+    }
+    input,textarea,select { border-color:var(--divider);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease; }
+    input:focus,textarea:focus,select:focus { border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(113,133,255,.13); }
+    .chat-composer { border:1px solid rgba(255,255,255,.08);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.13); }
+    .activity-card,.discord-game-card,.rtc-panel,.call-card,.vg-tile { border-color:rgba(255,255,255,.085);box-shadow:0 8px 26px rgba(0,0,0,.16); }
+    .activity-card,.discord-game-card { border-radius:12px; }
+    .vg-tile { border-radius:14px;overflow:hidden; }
+    .vg-tile-actions .vg-tile-act-btn { border-radius:8px;background:rgba(15,18,26,.76);border:1px solid rgba(255,255,255,.13);color:#eef1f7; }
+    .vg-tile-actions .vg-tile-act-btn:hover { background:var(--brand);border-color:var(--brand); }
+    .sb-btn { min-height:34px;border-radius:8px;background:#252c38;display:inline-flex;align-items:center;justify-content:center;gap:7px; }
+    .sb-btn:hover { transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.18); }
+    .grp-icon-opt { width:42px!important;height:42px!important;border-radius:12px!important;display:inline-flex;align-items:center;justify-content:center;transition:border-color .16s ease,background-color .16s ease,transform .16s ease; }
+    .grp-icon-opt:hover,.vortex-badge-chip:hover { transform:translateY(-2px); }
+    .vortex-badge-chip { border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.035);display:inline-flex;align-items:center;gap:6px; }
+    .mk-icon-slot { display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;flex:0 0 auto;vertical-align:middle; }
+    .mk-svg-icon { display:block;flex:0 0 auto;overflow:visible; }
+    .guild-btn .mk-svg-icon { width:23px;height:23px; }
+    .grp-icon-opt .mk-svg-icon { width:21px;height:21px; }
+    .mk-live-dot { width:7px;height:7px;display:inline-block;flex:0 0 auto;border-radius:50%;background:#f05b66;box-shadow:0 0 0 3px rgba(240,91,102,.14); }
+    .mk-status-icon { display:inline-flex;align-items:center;justify-content:center;min-width:22px;color:var(--text-muted); }
+    #markensToastContainer>div { display:flex;align-items:center;gap:10px;border-radius:10px!important;border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px); }
+    #markensToastContainer .mk-svg-icon { width:17px;height:17px;flex:0 0 17px; }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2374,13 +2425,13 @@
   </script>
   <noscript>
     <div style="position:fixed;inset:0;background:#14161b;color:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif;gap:14px;">
-      <div style="font-size:3rem;">⚠️</div>
+      <div style="font-size:3rem;"><span class="mk-icon-slot" data-mk-icon="alert-triangle" data-mk-size="34" aria-hidden="true"></span></div>
       <h2 style="font-size:1.3rem;color:#fbbf24;">Вы открыли файл через «Средство просмотра HTML»</h2>
       <p style="font-size:0.95rem;color:#dcdfe4;max-width:420px;line-height:1.5;">
         В системном «Средстве просмотра HTML» на Desktop отключены кнопки и интернет, поэтому регистрация и чат в нём не нажимаются!
       </p>
       <div style="background:#1e1f22;border:2px solid #10b981;border-radius:10px;padding:14px 18px;max-width:420px;font-size:0.92rem;color:#10b981;font-weight:700;line-height:1.45;">
-        👉 Вернитесь назад в «Загрузки», нажмите на файл ещё раз и выберите в списке ниже браузер <b>«Chrome»</b> или <b>«Edge»</b>!
+        Вернитесь назад в «Загрузки», нажмите на файл ещё раз и выберите в списке ниже браузер <b>«Chrome»</b> или <b>«Edge»</b>!
       </div>
     </div>
   </noscript>
@@ -2508,7 +2559,7 @@
             <span>Стрим-рум</span>
           </div>
           <div class="vc-tree" id="tree_room_stream"></div>
-          <div class="nav-row vc-row" data-room="room_cinema" data-roomname="🍿 Кинозал">
+          <div class="nav-row vc-row" data-room="room_cinema" data-roomname="Кинозал">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <span>Кинозал</span>
           </div>
@@ -2557,14 +2608,14 @@
           </button>
         </div>
         <div id="soundboardPopup" style="display:none;grid-template-columns:1fr 1fr;gap:5px;padding-top:4px;">
-          <button class="sb-btn" data-sfx="airhorn">📢 Горн</button>
-          <button class="sb-btn" data-sfx="victory">🏆 Победа</button>
-          <button class="sb-btn" data-sfx="fail">💀 Потрачено</button>
-          <button class="sb-btn" data-sfx="drum">🥁 Дробь</button>
-          <button class="sb-btn" data-sfx="gg">✨ GG</button>
-          <button class="sb-btn" data-sfx="clap">👏 Аплодисменты</button>
-          <button class="sb-btn" data-sfx="siren">🚨 Тревога</button>
-          <button class="sb-btn" data-sfx="cheer">🎉 Вау!</button>
+          <button class="sb-btn" data-sfx="airhorn"><span class="mk-icon-slot" data-mk-icon="megaphone" data-mk-size="15" aria-hidden="true"></span><span>Горн</span></button>
+          <button class="sb-btn" data-sfx="victory"><span class="mk-icon-slot" data-mk-icon="trophy" data-mk-size="15" aria-hidden="true"></span><span>Победа</span></button>
+          <button class="sb-btn" data-sfx="fail"><span class="mk-icon-slot" data-mk-icon="skull" data-mk-size="15" aria-hidden="true"></span><span>Потрачено</span></button>
+          <button class="sb-btn" data-sfx="drum"><span class="mk-icon-slot" data-mk-icon="drum" data-mk-size="15" aria-hidden="true"></span><span>Дробь</span></button>
+          <button class="sb-btn" data-sfx="gg"><span class="mk-icon-slot" data-mk-icon="sparkles" data-mk-size="15" aria-hidden="true"></span><span>GG</span></button>
+          <button class="sb-btn" data-sfx="clap"><span class="mk-icon-slot" data-mk-icon="hand" data-mk-size="15" aria-hidden="true"></span><span>Аплодисменты</span></button>
+          <button class="sb-btn" data-sfx="siren"><span class="mk-icon-slot" data-mk-icon="siren" data-mk-size="15" aria-hidden="true"></span><span>Тревога</span></button>
+          <button class="sb-btn" data-sfx="cheer"><span class="mk-icon-slot" data-mk-icon="party-popper" data-mk-size="15" aria-hidden="true"></span><span>Вау!</span></button>
         </div>
       </div>
 
@@ -2753,7 +2804,7 @@
           <div class="friends-view" id="friendsHubView">
             <div class="server-invite-card" id="incomingGroupInviteBanner" style="display:none;border-color:var(--brand);background:linear-gradient(90deg, rgba(79,70,229,0.22), rgba(16,185,129,0.16));">
               <div class="srv-inv-left">
-                <div class="srv-inv-icon" id="incGroupInvIcon">🎮</div>
+                <div class="srv-inv-icon" id="incGroupInvIcon"><span class="mk-icon-slot" data-mk-icon="gamepad-2" data-mk-size="24" aria-hidden="true"></span></div>
                 <div>
                   <div style="font-weight:700;color:var(--text-header);font-size:0.94rem;" id="incomingGroupInviteText">Вас приглашают в группу!</div>
                   <div style="font-size:0.78rem;color:var(--text-muted);" id="incomingGroupInviteSub">Нажмите «Вступить», чтобы присоединиться к текстовым и голосовым каналам</div>
@@ -2859,7 +2910,7 @@
                     </div>
                   </div>
                   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;background:rgba(0,0,0,0.6);padding:2px 6px;border-radius:4px;" id="callBadgesLocal">
-                    <span id="callMicIconLocal" style="font-size:0.8rem;">🎙️</span>
+                    <span id="callMicIconLocal" class="mk-status-icon"><span class="mk-icon-slot" data-mk-icon="mic" data-mk-size="13" aria-hidden="true"></span></span>
                   </div>
                 </div>
                 <!-- Remote Tile -->
@@ -2876,12 +2927,12 @@
                     </div>
                   </div>
                   <div style="position:absolute;bottom:8px;right:10px;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,0.68);padding:3px 6px;border-radius:5px;">
-                    <span style="font-size:0.7rem;color:#fff;">🔊</span>
+                    <span class="mk-status-icon"><span class="mk-icon-slot" data-mk-icon="volume-2" data-mk-size="13" aria-hidden="true"></span></span>
                     <input type="range" id="rngRemoteCallVolume" min="0" max="200" value="100" style="width:50px;accent-color:var(--brand);height:4px;cursor:pointer;" title="Громкость собеседника" />
                     <span style="font-size:0.68rem;color:var(--text-muted);min-width:28px;" id="lblRemoteCallVolume">100%</span>
                   </div>
                   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;background:rgba(0,0,0,0.6);padding:2px 6px;border-radius:4px;" id="callBadgesRemote">
-                    <span id="callMicIconRemote" style="font-size:0.8rem;">🎙️</span>
+                    <span id="callMicIconRemote" class="mk-status-icon"><span class="mk-icon-slot" data-mk-icon="mic" data-mk-size="13" aria-hidden="true"></span></span>
                   </div>
                 </div>
               </div>
@@ -2932,7 +2983,7 @@
                 </button>
                 <input type="text" class="composer-input" id="chatInput" placeholder="Написать сообщение или вставить фото/видео (Ctrl+V)..." autocomplete="off" />
                 <button class="icon-btn" id="btnEmojiPicker" title="Выбрать эмодзи">
-                  <span style="font-size:1.1rem;">😀</span>
+                  <span class="mk-icon-slot" data-mk-icon="smile" data-mk-size="18" aria-hidden="true"></span>
                 </button>
                 <button class="icon-btn" id="btnVoiceNote" title="Записать голосовое сообщение">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
@@ -2962,7 +3013,7 @@
             </div>
             <div class="xp-card-box" id="rpXpBox">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="vortex-rank-pill rank-elite" id="rpRankPill">👑 Элита VORTEX</span>
+                <span class="vortex-rank-pill rank-elite" id="rpRankPill"><span class="mk-icon-slot" data-mk-token-icon="👑" data-mk-size="14" aria-hidden="true"></span> Элита VORTEX</span>
                 <span style="font-size:0.73rem;font-weight:800;color:var(--text-header);" id="rpLvlText">LVL 50 • 80/100 XP</span>
               </div>
               <div class="xp-bar-track">
@@ -2972,7 +3023,7 @@
             </div>
             <div id="rpGameSection" style="display:none;">
               <div class="discord-game-card">
-                <div class="discord-game-icon" id="rpGameIconBox">🎮</div>
+                <div class="discord-game-icon" id="rpGameIconBox"><span class="mk-icon-slot" data-mk-icon="gamepad-2" data-mk-size="22" aria-hidden="true"></span></div>
                 <div class="discord-game-info">
                   <div class="discord-game-label">Играет в игру</div>
                   <div class="discord-game-title" id="rpGame">Counter-Strike 2</div>
@@ -3196,7 +3247,7 @@
 
   <!-- LEVEL UP TOAST NOTIFICATION -->
   <div id="levelUpToast">
-    <div style="font-size:1.6rem;">🏆</div>
+    <div style="font-size:1.6rem;"><span class="mk-icon-slot" data-mk-icon="trophy" data-mk-size="24" aria-hidden="true"></span></div>
     <div>
       <div style="font-size:0.72rem;font-weight:800;color:#fbbf24;text-transform:uppercase;">Повышение ранга VORTEX!</div>
       <div style="font-size:0.9rem;font-weight:700;color:#fff;" id="levelUpToastText">Вы достигли нового уровня!</div>
@@ -3227,7 +3278,7 @@
       <div style="height:1px;background:var(--divider);"></div>
       <div id="popVortexRankSection" style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="vortex-rank-pill rank-elite" id="popRankPill">👑 Элита VORTEX</span>
+          <span class="vortex-rank-pill rank-elite" id="popRankPill"><span class="mk-icon-slot" data-mk-token-icon="👑" data-mk-size="14" aria-hidden="true"></span> Элита VORTEX</span>
           <span style="font-size:0.74rem;font-weight:800;color:var(--text-header);" id="popLvlText">LVL 50</span>
         </div>
         <div class="xp-bar-track">
@@ -3283,14 +3334,14 @@
       <div>
         <div style="font-size:0.76rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;">Выберите значок группы:</div>
         <div id="createGroupIconsRow" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="grp-icon-opt" data-ico="🎮" style="width:38px;height:38px;border-radius:10px;border:2px solid var(--brand);background:#1e1f22;font-size:1.15rem;cursor:pointer;">🎮</button>
-          <button type="button" class="grp-icon-opt" data-ico="🔥" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">🔥</button>
-          <button type="button" class="grp-icon-opt" data-ico="💎" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">💎</button>
-          <button type="button" class="grp-icon-opt" data-ico="🚀" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">🚀</button>
-          <button type="button" class="grp-icon-opt" data-ico="👑" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">👑</button>
-          <button type="button" class="grp-icon-opt" data-ico="🎧" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">🎧</button>
-          <button type="button" class="grp-icon-opt" data-ico="⚡" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">⚡</button>
-          <button type="button" class="grp-icon-opt" data-ico="🌌" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;">🌌</button>
+          <button type="button" class="grp-icon-opt" data-ico="🎮" style="width:38px;height:38px;border-radius:10px;border:2px solid var(--brand);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="gamepad-2" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="🔥" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="flame" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="💎" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="gem" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="🚀" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="rocket" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="👑" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="crown" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="🎧" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="headphones" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="⚡" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="zap" data-mk-size="20" aria-hidden="true"></span></button>
+          <button type="button" class="grp-icon-opt" data-ico="🌌" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--divider);background:#1e1f22;font-size:1.15rem;cursor:pointer;"><span class="mk-icon-slot" data-mk-icon="orbit" data-mk-size="20" aria-hidden="true"></span></button>
         </div>
       </div>
       <div>
@@ -3343,26 +3394,26 @@
   <!-- STATUS & QUICK GAME PICKER POPUP -->
   <div id="statusPopup" style="position:fixed;left:78px;bottom:58px;background:var(--bg-floating);border:1px solid var(--divider);border-radius:8px;padding:8px;width:230px;display:none;flex-direction:column;gap:3px;z-index:900;box-shadow:0 8px 24px rgba(0,0,0,0.55);">
     <div style="font-size:0.68rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;padding:2px 6px;">Ваш статус</div>
-    <div class="ctx-row status-opt" data-st="В сети" data-cls=""><span>🟢 В сети</span></div>
-    <div class="ctx-row status-opt" data-st="Не активен" data-cls="idle"><span>🌙 Не активен</span></div>
-    <div class="ctx-row status-opt" data-st="Не беспокоить" data-cls="dnd"><span>⛔ Не беспокоить</span></div>
-    <div class="ctx-row status-opt" data-st="Невидимка" data-cls="offline"><span>👻 Невидимка</span></div>
+    <div class="ctx-row status-opt" data-st="В сети" data-cls=""><span><span class="mk-icon-slot" data-mk-token-icon="🟢" data-mk-size="14" aria-hidden="true"></span> В сети</span></div>
+    <div class="ctx-row status-opt" data-st="Не активен" data-cls="idle"><span><span class="mk-icon-slot" data-mk-token-icon="🌙" data-mk-size="14" aria-hidden="true"></span> Не активен</span></div>
+    <div class="ctx-row status-opt" data-st="Не беспокоить" data-cls="dnd"><span><span class="mk-icon-slot" data-mk-token-icon="⛔" data-mk-size="14" aria-hidden="true"></span> Не беспокоить</span></div>
+    <div class="ctx-row status-opt" data-st="Невидимка" data-cls="offline"><span><span class="mk-icon-slot" data-mk-token-icon="👻" data-mk-size="14" aria-hidden="true"></span> Невидимка</span></div>
     <div style="height:1px;background:var(--divider);margin:4px 0;"></div>
     <div style="font-size:0.68rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;padding:2px 6px;">🎮 Активность в игре (Discord)</div>
     <select id="selQuickGameStatus" style="background:#1e1f22;border:1px solid var(--divider);border-radius:4px;padding:6px 8px;color:#fff;font-size:0.8rem;outline:none;cursor:pointer;margin:2px 4px;">
       <option value="">Не в игре</option>
-      <option value="Counter-Strike 2">🔫 Counter-Strike 2</option>
-      <option value="Deadlock">🔮 Deadlock</option>
-      <option value="THE FINALS">🏆 THE FINALS</option>
-      <option value="Subnautica 2">🌊 Subnautica 2</option>
-      <option value="Dota 2">⚔️ Dota 2</option>
-      <option value="Valorant">⚡ Valorant</option>
-      <option value="Grand Theft Auto V">🚗 Grand Theft Auto V</option>
-      <option value="Rust">☢️ Rust</option>
-      <option value="Minecraft">⛏️ Minecraft</option>
-      <option value="Apex Legends">🛡️ Apex Legends</option>
-      <option value="Fortnite">🪂 Fortnite</option>
-      <option value="Cyberpunk 2077">🦾 Cyberpunk 2077</option>
+      <option value="Counter-Strike 2">Counter-Strike 2</option>
+      <option value="Deadlock">Deadlock</option>
+      <option value="THE FINALS">THE FINALS</option>
+      <option value="Subnautica 2">Subnautica 2</option>
+      <option value="Dota 2">Dota 2</option>
+      <option value="Valorant">Valorant</option>
+      <option value="Grand Theft Auto V">Grand Theft Auto V</option>
+      <option value="Rust">Rust</option>
+      <option value="Minecraft">Minecraft</option>
+      <option value="Apex Legends">Apex Legends</option>
+      <option value="Fortnite">Fortnite</option>
+      <option value="Cyberpunk 2077">Cyberpunk 2077</option>
     </select>
   </div>
 
@@ -3577,18 +3628,18 @@
             <div style="display:flex;gap:10px;">
               <select id="selCurrentGame" style="flex:1;background:#1e1f22;border:none;border-radius:4px;padding:10px;color:#fff;">
                 <option value="">Не в игре</option>
-                <option value="Counter-Strike 2">🔫 Counter-Strike 2</option>
-                <option value="Deadlock">🔮 Deadlock</option>
-                <option value="THE FINALS">🏆 THE FINALS</option>
-                <option value="Subnautica 2">🌊 Subnautica 2</option>
-                <option value="Dota 2">⚔️ Dota 2</option>
-                <option value="Valorant">⚡ Valorant</option>
-                <option value="Grand Theft Auto V">🚗 Grand Theft Auto V</option>
-                <option value="Rust">☢️ Rust</option>
-                <option value="Minecraft">⛏️ Minecraft</option>
-                <option value="Apex Legends">🛡️ Apex Legends</option>
-                <option value="Fortnite">🪂 Fortnite</option>
-                <option value="Cyberpunk 2077">🦾 Cyberpunk 2077</option>
+                <option value="Counter-Strike 2">Counter-Strike 2</option>
+                <option value="Deadlock">Deadlock</option>
+                <option value="THE FINALS">THE FINALS</option>
+                <option value="Subnautica 2">Subnautica 2</option>
+                <option value="Dota 2">Dota 2</option>
+                <option value="Valorant">Valorant</option>
+                <option value="Grand Theft Auto V">Grand Theft Auto V</option>
+                <option value="Rust">Rust</option>
+                <option value="Minecraft">Minecraft</option>
+                <option value="Apex Legends">Apex Legends</option>
+                <option value="Fortnite">Fortnite</option>
+                <option value="Cyberpunk 2077">Cyberpunk 2077</option>
               </select>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="inpGameDetails" type="text" placeholder="Детали (например: Соревновательный 5х5)" style="flex:2;min-width:180px;background:#1e1f22;border:1px solid var(--divider);border-radius:6px;padding:8px 10px;color:#fff;font-size:0.82rem;" />
@@ -4021,6 +4072,112 @@
     window.MARKENS_BUILD_CHANGELOG = CURRENT_SCRIPT_CHANGELOG;
     window.MARKENS_ORIGIN_VERSION = window.MARKENS_ORIGIN_VERSION || CURRENT_SCRIPT_VERSION;
     window.MARKENS_ACTIVE_VERSION = CURRENT_SCRIPT_VERSION;
+
+
+    // Local SVG icons: no remote fonts/CDNs; old emoji tokens remain supported for saved data.
+    const MARKENS_ICON_PATHS = Object.freeze({
+      "gamepad-2": '<path d="M6 11h4m-2-2v4"/><path d="M15 10h.01M18 13h.01"/><path d="M7 6h10a4 4 0 0 1 3.9 3.1l1 4.5a3 3 0 0 1-4.9 2.9l-2.1-1.8h-3.8L9 16.5a3 3 0 0 1-4.9-2.9l1-4.5A4 4 0 0 1 9 6Z"/>',
+      "flame": '<path d="M8.5 14.5c0-2 1.5-3.2 2.4-5.3.6-1.3.7-2.5.5-3.7 3.2 2.2 5.1 5.3 4.8 8.2-.2 1.7-1.1 2.8-2.3 3.4.3-2.1-.6-3.5-2-4.5-.2 2.1-2.1 2.7-2.1 4.7A4.2 4.2 0 0 0 12 22c-4.4-.2-7-3-7-6.7 0-2.2 1.1-4.1 3-5.8-.1 2.1.1 3.6.5 5Z"/>',
+      "gem": '<path d="m6 3 12 0 4 6-10 12L2 9l4-6Z"/><path d="M2 9h20M6 3l2 6 4 12 4-12 2-6"/>',
+      "rocket": '<path d="M5 14c-1.7 1.3-2.5 3.1-2 5 1.9.5 3.7-.3 5-2"/><path d="M14 4c2.4-1.7 5-2 7-2 0 2-.3 4.6-2 7l-6 7-5-5 6-7Z"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+      "crown": '<path d="m2 8 5 4 5-7 5 7 5-4-2 12H4L2 8Z"/><path d="M4 20h16"/>',
+      "headphones": '<path d="M3 13v-1a9 9 0 0 1 18 0v1"/><path d="M5 13h2v7H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-2v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/>',
+      "zap": '<path d="m13 2-3 9h7l-6 11 2-9H6l7-11Z"/>',
+      "orbit": '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-35 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(35 12 12)"/>',
+      "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+      "shield-check": '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+      "swords": '<path d="m4 4 8 8m-4-8 8 8"/><path d="M20 4 4 20m12-2 4 2-2-4M3 21l5-5"/>',
+      "bomb": '<circle cx="12" cy="14" r="7"/><path d="m15 7 2-3 3 2-3 3"/>',
+      "wrench": '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-3-3 3.7-2.7Z"/>',
+      "glasses": '<path d="M3 12h2l1 5a3 3 0 0 0 6 0l1-5h-2"/><path d="M13 12h-2l1 5a3 3 0 0 0 6 0l1-5h2"/><path d="M5 12 4 7h5l2 5m2 0 2-5h5l-1 5"/>',
+      "feather": '<path d="M20 4c-7-1-13 3-14 9-.5 3 1 5 4 5 6-1 10-7 10-14Z"/><path d="M4 21c3-5 7-8 12-11"/>',
+      "megaphone": '<path d="m3 11 18-7v16L3 13v-2Z"/><path d="M7 14 9 21h4l-2-5"/>',
+      "trophy": '<path d="M8 21h8m-4-4v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+      "skull": '<circle cx="12" cy="10" r="8"/><path d="M8 16v5m8-5v5m-8-2h8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/>',
+      "drum": '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v11c0 1.7 3.6 3 8 3s8-1.3 8-3V6m-16 5c0 1.7 3.6 3 8 3s8-1.3 8-3m-14-8 12 16"/>',
+      "sparkles": '<path d="m12 3 1.5 6.5L20 11l-6.5 1.5L12 19l-1.5-6.5L4 11l6.5-1.5L12 3Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/>',
+      "hand": '<path d="M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-7 7h-1c-2.5 0-4-1-5-3l-3-5a1.8 1.8 0 0 1 3-2l2 2"/>',
+      "siren": '<path d="M5 18h14l-1-9a6 6 0 0 0-12 0l-1 9Z"/><path d="M3 21h18M12 2V1M4 5 2 3m18 2 2-2"/>',
+      "party-popper": '<path d="m4 20 8-8"/><path d="m4 20 15-3-7-7-8 10Z"/><path d="m16 4 1-3m3 6 3-1M11 3l-1-3M5 8 2 7"/>',
+      "mic": '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>',
+      "mic-off": '<path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9V5a3 3 0 0 0-5.8-1M5 10v2a7 7 0 0 0 12 5m2-5v-2M12 19v3m-4 0h8M3 3l18 18"/>',
+      "bell-off": '<path d="M18 8a6 6 0 0 0-10.5-4M6 8v4c0 2-1 3-2 4h11m3 0h4c-1-1-2-2-2-4v-2m-6 12a2 2 0 0 0 3-1.7M3 3l18 18"/>',
+      "volume-2": '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>',
+      "camera": '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+      "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+      "app-window": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-13-3h.01m3 0h.01"/>',
+      "download": '<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/>',
+      "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      "phone": '<path d="M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"/>',
+      "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/>',
+      "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M16 11h6"/>',
+      "send": '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
+      "x": '<path d="m18 6-12 12M6 6l12 12"/>',
+      "check": '<path d="m5 12 4 4L19 6"/>',
+      "ban": '<circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/>',
+      "moon": '<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
+      "ghost": '<path d="M5 20V10a7 7 0 1 1 14 0v10l-3-2-4 2-4-2-3 2Z"/><path d="M9 10h.01m6 0h.01"/>',
+      "circle-dot": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+      "circle-check": '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+      "radiation": '<circle cx="12" cy="12" r="2"/><path d="M12 3a9 9 0 0 1 7.8 4.5l-5.2 3a3 3 0 0 0-2.6-1.5V3Zm7.8 13.5A9 9 0 0 1 4.2 16.5l5.2-3a3 3 0 0 0 5.2 0l5.2 3ZM4.2 7.5A9 9 0 0 1 12 3v6a3 3 0 0 0-2.6 1.5l-5.2-3Z"/>',
+      "hammer": '<path d="m14 6 4 4m-2-6 4 4-3 3-4-4M3 21l10-10"/><path d="m7 4 4-2 5 5-2 4-5-5-2-2Z"/>',
+      "waves": '<path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 7 0M2 16c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5 2 7 0"/>',
+      "car": '<path d="m5 11 2-5h10l2 5"/><path d="M3 11h18l1 7H2l1-7Z"/><circle cx="6" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>',
+      "wind": '<path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h7a3 3 0 1 1-3 3"/>',
+      "bot": '<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4m-4 6h.01m8 0h.01M8 17h8"/>',
+      "laptop": '<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20l-2-4H4l-2 4Z"/>',
+      "code": '<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12"/>',
+      "save": '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+      "package": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8m-9 5v9"/>',
+      "settings": '<circle cx="12" cy="12" r="3"/><path d="M19 15l2 2-4 4-2-2a2 2 0 0 0-3 1v2H8v-2a2 2 0 0 0-3-1l-2 2-3-4 2-2a2 2 0 0 0-1-3H1V8h2a2 2 0 0 0 1-3L2 3l3-3 2 2a2 2 0 0 0 3-1V0h4v1a2 2 0 0 0 3 1l2-2 3 4-2 2a2 2 0 0 0 1 3h2v4h-2a2 2 0 0 0-2 2Z"/>',
+      "folder": '<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>',
+      "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+      "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>',
+      "chart": '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+      "refresh-cw": '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/>',
+      "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+      "expand": '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/>',
+      "picture-in-picture-2": '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/>',
+      "grid": '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+      "focus": '<circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+      "smile": '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.3 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+      "alert-triangle": '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
+      "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+      "plus": '<path d="M12 5v14m-7-7h14"/>'
+    });
+    const MARKENS_TOKEN_ICONS = Object.freeze({
+      "🎮":"gamepad-2","🔥":"flame","💎":"gem","🚀":"rocket","👑":"crown","🎧":"headphones","⚡":"zap","🌌":"orbit",
+      "🎯":"target","🛡":"shield-check","🗡":"swords","💣":"bomb","🔧":"wrench","🕶":"glasses","🦅":"feather","🐉":"shield-check",
+      "📢":"megaphone","🏆":"trophy","💀":"skull","🥁":"drum","✨":"sparkles","👏":"hand","🚨":"siren","🎉":"party-popper",
+      "🎙":"mic","🔇":"mic-off","🔕":"bell-off","🔊":"volume-2","📷":"camera","🖥":"monitor","🪟":"app-window","📥":"download",
+      "👤":"user","📞":"phone","➕":"user-plus","➤":"send","✕":"x","✓":"check","✅":"check","🚫":"ban","⛔":"ban",
+      "👻":"ghost","🌙":"moon","🔴":"circle-dot","🟢":"circle-check","☢":"radiation","⛏":"hammer","⚔":"swords","🌊":"waves",
+      "🚗":"car","🪂":"wind","🦾":"bot","💻":"laptop","🐙":"code","💾":"save","📦":"package","⚙":"settings","📁":"folder",
+      "🌐":"globe","📄":"file-text","📊":"chart","🔄":"refresh-cw","🗑":"trash","👥":"users","⛶":"expand","🗗":"picture-in-picture-2","🗖":"picture-in-picture-2",
+      "😀":"smile","⚠":"alert-triangle","ℹ":"info"
+    });
+    function markensIcon(name, size = 18) {
+      const key = Object.prototype.hasOwnProperty.call(MARKENS_ICON_PATHS, name) ? name : "info";
+      const px = Math.max(12, Math.min(40, Math.round(Number(size) || 18)));
+      return '<svg class="mk-svg-icon" width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MARKENS_ICON_PATHS[key] + '</svg>';
+    }
+    function markensIconForToken(token, size = 18) {
+      const normalized = String(token || "").trim().split(String.fromCharCode(65039)).join("");
+      const key = MARKENS_TOKEN_ICONS[normalized] || (MARKENS_ICON_PATHS[normalized] ? normalized : "sparkles");
+      return markensIcon(key, size);
+    }
+    function renderMarkensIconSlots(root = document) {
+      if (!root || typeof root.querySelectorAll !== "function") return;
+      root.querySelectorAll("[data-mk-icon], [data-mk-token-icon]").forEach(node => {
+        const size = Number(node.getAttribute("data-mk-size")) || 18;
+        const iconName = node.getAttribute("data-mk-icon");
+        const token = node.getAttribute("data-mk-token-icon");
+        node.innerHTML = iconName ? markensIcon(iconName, size) : markensIconForToken(token, size);
+        node.setAttribute("aria-hidden", "true");
+      });
+    }
+    renderMarkensIconSlots();
+
 
     // =========================================================================
     // 0. SMART ZERO-LOOP OTA BOOTLOADER (MOUNTS VERIFIED NEWER CACHE, PURGES STALE)
@@ -4839,20 +4996,7 @@
       return "";
     }
 
-    const GAME_ICONS_MAP = {
-      "Counter-Strike 2": "🔫",
-      "Deadlock": "🔮",
-      "THE FINALS": "🏆",
-      "Subnautica 2": "🌊",
-      "Dota 2": "⚔️",
-      "Valorant": "⚡",
-      "Grand Theft Auto V": "🚗",
-      "Rust": "☢️",
-      "Minecraft": "⛏️",
-      "Apex Legends": "🛡️",
-      "Fortnite": "🪂",
-      "Cyberpunk 2077": "🦾"
-    };
+    const GAME_ICONS_MAP = {"Counter-Strike 2":"target","Deadlock":"orbit","THE FINALS":"trophy","Subnautica 2":"waves","Dota 2":"swords","Valorant":"zap","Grand Theft Auto V":"car","Rust":"radiation","Minecraft":"hammer","Apex Legends":"shield-check","Fortnite":"wind","Cyberpunk 2077":"bot"};
 
     function getActiveGameForUser(username) {
       if (!username || !isFriendTrulyOnline(username)) return null;
@@ -4870,8 +5014,7 @@
       if (!isFriendTrulyOnline(username)) return "Не в сети";
       const g = getActiveGameForUser(username);
       if (g) {
-        const ico = GAME_ICONS_MAP[g] || "🎮";
-        return `${ico} Играет в ${g}`;
+        return `Играет в ${g}`;
       }
       const pInfo = getPresenceEntry(username);
       return pInfo?.status || "В сети";
@@ -6314,7 +6457,7 @@
         item.className = "guild-item custom-group-rail-item" + (activeServerId === g.id ? " active" : "");
         item.setAttribute("data-groupid", g.id);
         item.title = g.name || "Группа";
-        item.innerHTML = `<span class="guild-pill"></span><div class="guild-btn" style="font-size:1.15rem;">${escapeHtml(g.icon || "🎮")}</div>`;
+        item.innerHTML = `<span class="guild-pill"></span><div class="guild-btn">${markensIconForToken(g.icon || "🎮",22)}</div>`;
         item.onclick = () => openServerGroup(g.id);
         rail.insertBefore(item, addBtn);
       });
@@ -6340,14 +6483,14 @@
       }
       if (vortexScroller) vortexScroller.style.display = "none";
       if (leaveVortexBtn) leaveVortexBtn.style.display = "none";
-      if (hdrSpan) hdrSpan.textContent = `${g.icon || "🎮"} ${g.name}`;
+      if (hdrSpan) hdrSpan.innerHTML = `${markensIconForToken(g.icon || "🎮",16)} <span>${escapeHtml(g.name || "Группа")}</span>`;
       let customHdrBtn = document.getElementById("btnOpenCustomGroupMembers");
       if (!customHdrBtn) {
         customHdrBtn = document.createElement("button");
         customHdrBtn.id = "btnOpenCustomGroupMembers";
         customHdrBtn.className = "icon-btn";
         customHdrBtn.title = "Участники и приглашения группы";
-        customHdrBtn.textContent = "👥";
+        customHdrBtn.innerHTML = markensIcon("users",17);
         srvEl.querySelector(".sidebar-header")?.appendChild(customHdrBtn);
       }
       customHdrBtn.style.display = "inline-flex";
@@ -6626,7 +6769,7 @@
           if (invList.length > 0 && ban) {
             const firstInv = invList[0];
             document.getElementById("incomingGroupInviteText").textContent = `@${firstInv.from} приглашает вас в группу «${firstInv.groupName}»`;
-            document.getElementById("incGroupInvIcon").textContent = firstInv.groupIcon || "🎮";
+            document.getElementById("incGroupInvIcon").innerHTML = markensIconForToken(firstInv.groupIcon || "🎮",22);
             ban.style.display = "flex";
             document.getElementById("btnAcceptGroupInviteBanner").onclick = async () => {
               ban.style.display = "none";
@@ -12870,13 +13013,13 @@ goto loop`;
         const gEl = document.getElementById("rpGame");
         const icoEl = document.getElementById("rpGameIconBox");
         const infoEl = document.getElementById("rpSteamInfo");
-        const ico = GAME_ICONS_MAP[activeGame] || "🎮";
+        const ico = GAME_ICONS_MAP[activeGame] || "gamepad-2";
         if (gEl) gEl.textContent = activeGame;
-        if (icoEl) icoEl.textContent = ico;
+        if (icoEl) icoEl.innerHTML = markensIcon(ico,22);
         if (!window.__gameStartTimestamp) window.__gameStartTimestamp = Date.now();
         const mins = Math.max(1, Math.floor((Date.now() - window.__gameStartTimestamp) / 60000));
-        if (infoEl) infoEl.textContent = `⏱️ В игре ${mins} мин.`;
-        if (dockSub) dockSub.textContent = `${ico} Играет в ${activeGame}`;
+        if (infoEl) infoEl.textContent = `В игре ${mins} мин.`;
+        if (dockSub) dockSub.textContent = `Играет в ${activeGame}`;
       } else {
         if (rpGameSec) rpGameSec.style.display = "none";
         if (dockSub) dockSub.textContent = currentUser.status || "В сети";
@@ -12894,10 +13037,10 @@ goto loop`;
       const dockNameEl = document.getElementById("dockName");
       if (dockNameEl) {
         if (isOwn) {
-          dockNameEl.textContent = `👑 ${currentUser.name}`;
+          dockNameEl.innerHTML = `${markensIcon("crown",14)} <span>${escapeHtml(currentUser.name)}</span>`;
         } else if (inVortex && isViewingVortexServer()) {
           const rk = getVortexRankInfo(currentUser.level || 3, currentUser.name);
-          dockNameEl.innerHTML = `${currentUser.badge || "🎯"} ${escapeHtml(currentUser.name)} <span class="vortex-rank-pill" style="margin-left:4px;">${escapeHtml(rk.title)}</span>`;
+          dockNameEl.innerHTML = `${markensIconForToken(currentUser.badge || "🎯",13)} <span>${escapeHtml(currentUser.name)}</span> <span class="vortex-rank-pill" style="margin-left:4px;">${escapeHtml(rk.title)}</span>`;
         } else {
           dockNameEl.textContent = currentUser.name;
         }
@@ -12917,7 +13060,7 @@ goto loop`;
           // For Creator markens: hide XP bar & +50 XP button, show clean Creator rank
           if (setPill) {
             setPill.className = "vortex-rank-pill rank-creator-overlord";
-            setPill.textContent = "👑 Создатель (Эксклюзивный статус)";
+            setPill.innerHTML = `${markensIcon("crown",14)} Создатель (Эксклюзивный статус)`;
           }
           if (setLbl) setLbl.textContent = "Опыт отключён • Максимальный статус";
           if (setFill && setFill.parentElement) setFill.parentElement.style.display = "none";
@@ -12928,7 +13071,7 @@ goto loop`;
           const rk = getVortexRankInfo(lvl, currentUser.name);
           if (setPill) {
             setPill.className = "vortex-rank-pill " + rk.cls;
-            setPill.textContent = `${currentUser.badge || rk.icon} ${rk.title}`;
+            setPill.innerHTML = `${markensIconForToken(currentUser.badge || rk.icon,14)} ${escapeHtml(rk.title)}`;
           }
           if (setLbl) setLbl.textContent = `Уровень ${lvl} • ${xp} / 100 XP`;
           if (setFill && setFill.parentElement) {
@@ -13052,7 +13195,7 @@ goto loop`;
       if (isMarkens) {
         if (popPill) {
           popPill.className = "vortex-rank-pill rank-creator-overlord";
-          popPill.textContent = "👑 Создатель";
+          popPill.innerHTML = `${markensIcon("crown",14)} Создатель`;
         }
         if (popLvl) popLvl.textContent = "Основатель markens и VORTEX";
         if (popFill && popFill.parentElement) popFill.parentElement.style.display = "none";
@@ -13065,7 +13208,7 @@ goto loop`;
         const rk = getVortexRankInfo(lvl, cleanName);
         if (popPill) {
           popPill.className = "vortex-rank-pill " + rk.cls;
-          popPill.textContent = `${badge} ${rk.title}`;
+          popPill.innerHTML = `${markensIconForToken(badge,14)} ${escapeHtml(rk.title)}`;
         }
         if (popLvl) popLvl.textContent = `Уровень ${lvl}`;
         if (popFill && popFill.parentElement) {
@@ -14475,11 +14618,11 @@ goto loop
         if (desc.kind === "screen" && hasLiveVideo) {
           liveBadge.style.display = "inline-flex";
           liveBadge.classList.remove("cam-badge");
-          liveBadge.textContent = desc.badgeText ? `🔴 В ЭФИРЕ • ${desc.badgeText}` : "🔴 В ЭФИРЕ";
+          liveBadge.innerHTML = `<span class="mk-live-dot"></span><span>В ЭФИРЕ${desc.badgeText ? ` • ${escapeHtml(desc.badgeText)}` : ""}</span>`;
         } else if (desc.kind === "cam" && hasLiveVideo) {
           liveBadge.style.display = "inline-flex";
           liveBadge.classList.add("cam-badge");
-          liveBadge.textContent = "📷 КАМЕРА";
+          liveBadge.innerHTML = `${markensIcon("camera",13)} <span>КАМЕРА</span>`;
         } else {
           liveBadge.style.display = "none";
         }
@@ -14488,12 +14631,12 @@ goto loop
       if (volBtn) volBtn.style.display = desc.isMe ? "none" : "inline-flex";
       if (focusBtn) {
         const isFocused = window.__voiceGridFocusedKey === desc.key;
-        focusBtn.textContent = isFocused ? "⊞" : "🎯";
+        focusBtn.innerHTML = isFocused ? markensIcon("grid",14) : markensIcon("focus",14);
         focusBtn.title = isFocused ? "Вернуться в сетку" : "Развернуть в фокус";
       }
       if (nameTxt) nameTxt.textContent = desc.label;
       if (stPill) {
-        stPill.textContent = desc.deaf ? "🔕" : (desc.muted ? "🔇" : "🎙️");
+        stPill.innerHTML = markensIcon(desc.deaf ? "bell-off" : (desc.muted ? "mic-off" : "mic"),13);
       }
       return tile;
     }
