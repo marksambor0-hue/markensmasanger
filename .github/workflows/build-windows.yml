@@ -23,11 +23,32 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Run automated verification tests
         run: npm test
 
-      - name: Build Windows Setup, Portable & latest.yml and Publish GitHub Release
+      - name: Build Windows Setup, Portable & updater metadata and Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win nsis portable --x64 --publish always
+
+      - name: Verify published release files were produced
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $required = @(
+            "dist/MARKENS_Setup_$version.exe",
+            "dist/MARKENS_Portable_$version.exe",
+            "dist/latest.yml",
+            "dist/MARKENS_Setup_$version.exe.blockmap"
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path $file)) { throw "Required release file is missing: $file" }
+            $item = Get-Item $file
+            Write-Host "$($item.Name): $([math]::Round($item.Length / 1MB, 2)) MB"
+          }
+          $metadata = Get-Content "dist/latest.yml" -Raw
+          if (-not $metadata.Contains("version: $version")) { throw "latest.yml version does not match package.json ($version)" }
