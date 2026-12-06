@@ -9070,6 +9070,28 @@
       pop.style.display = pop.style.display === "grid" ? "none" : "grid";
     };
 
+    function isValidIncomingDmCall(call, callId, currentUserName, now = Date.now()) {
+      if (!call || typeof call !== "object" || typeof callId !== "string") return false;
+      if (typeof call.caller !== "string" || typeof call.callee !== "string") return false;
+
+      const caller = call.caller.trim();
+      const callee = call.callee.trim();
+      const current = String(currentUserName || "").trim();
+      if (!caller || !callee || !current) return false;
+
+      const callerLow = caller.toLowerCase();
+      const calleeLow = callee.toLowerCase();
+      const currentLow = current.toLowerCase();
+      if (callerLow === calleeLow || callerLow === currentLow || calleeLow !== currentLow) return false;
+
+      const expectedCallId = [callerLow, calleeLow].sort().join("_");
+      if (callId.toLowerCase() !== expectedCallId) return false;
+      if (call.state !== "calling" || !["voice", "video"].includes(call.type)) return false;
+
+      const ts = Number(call.ts);
+      return Number.isFinite(ts) && ts > 0 && ts <= now + 5000 && now - ts >= -5000 && now - ts < 180000;
+    }
+
     // Check for incoming DM calls in Realtime (works even when minimized/in-game!)
     let __isCheckingCalls = false;
     async function checkIncomingDmCalls() {
@@ -9082,7 +9104,6 @@
         const data = await res.json();
         const callsMap = (data && typeof data === "object" && !data.error) ? data : {};
         const now = getServerNow();
-        const myLow = currentUser.name.toLowerCase();
 
         // Detect if remote peer hung up or declined our active call
         if (activeDmCall && !callsMap[activeDmCall.callId]) {
@@ -9103,9 +9124,8 @@
 
         for (const [cId, call] of Object.entries(callsMap)) {
           if (!call || typeof call !== "object") continue;
-          const callAge = Math.abs(now - Number(call.ts || 0));
-          // Incoming call for me
-          if (call.callee?.toLowerCase() === myLow && call.state === "calling" && callAge < 180000) {
+          // Incoming call for me: validate the complete record and its pair-specific key first.
+          if (isValidIncomingDmCall(call, cId, currentUser.name, now)) {
             if (isChatBlockedWith(call.caller)) continue;
             if (!activeDmCall || activeDmCall.callId !== cId) {
               activeDmCall = { peer: call.caller, type: call.type || "voice", isCaller: false, state: "calling", callId: cId, startedAt: now };
