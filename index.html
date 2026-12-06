@@ -4129,7 +4129,7 @@
       "code": '<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12"/>',
       "save": '<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
       "package": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8m-9 5v9"/>',
-      "settings": '<circle cx="12" cy="12" r="3"/><path d="M19 15l2 2-4 4-2-2a2 2 0 0 0-3 1v2H8v-2a2 2 0 0 0-3-1l-2 2-3-4 2-2a2 2 0 0 0-1-3H1V8h2a2 2 0 0 0 1-3L2 3l3-3 2 2a2 2 0 0 0 3-1V0h4v1a2 2 0 0 0 3 1l2-2 3 4-2 2a2 2 0 0 0 1 3h2v4h-2a2 2 0 0 0-2 2Z"/>',
+      "settings": '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3m-2.9-7.1-2.1 2.1M7 17l-2.1 2.1m14.2 0L17 17M7 7 4.9 4.9"/>',
       "folder": '<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>',
       "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
       "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>',
@@ -4508,7 +4508,19 @@
         }
         const item = document.createElement("div");
         item.style.cssText = `background:#1e1f22;border-left:4px solid ${color};color:#fff;padding:10px 14px;border-radius:8px;font-size:0.84rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.55);pointer-events:auto;`;
-        item.textContent = String(msg || "");
+        const rawMessage = String(msg || "");
+        const toastMap = [["✅","check"],["❌","alert-triangle"],["🚫","ban"],["⚠️","alert-triangle"],["🔄","refresh-cw"],["🟢","circle-check"]];
+        let toastIcon = "info";
+        let toastText = rawMessage;
+        for (const entry of toastMap) {
+          if (toastText.startsWith(entry[0])) {
+            toastIcon = entry[1];
+            toastText = toastText.slice(entry[0].length).trim();
+            break;
+          }
+        }
+        item.innerHTML = markensIcon(toastIcon,17) + '<span class="mk-toast-text"></span>';
+        item.querySelector(".mk-toast-text").textContent = toastText;
         box.appendChild(item);
         setTimeout(() => { try { item.remove(); } catch (_e) {} }, 3200);
       } catch (_e) {}
@@ -10865,8 +10877,8 @@ goto loop`;
                   </div>
                   <div class="dm-row-text">
                     <div class="dm-row-name" style="font-size:0.84rem;display:flex;align-items:center;gap:4px;">
-                      <span>${isMarkensFriend ? "👑 " : ""}${escapeHtml(fn)}</span>
-                      ${isTrulyOnline ? `<span class="device-platform-tag">${escapeHtml(getPresenceEntry(fn)?.device || "💻 ПК")}</span>` : ""}
+                      <span>${isMarkensFriend ? markensIcon("crown",12) + " " : ""}${escapeHtml(fn)}</span>
+                      ${isTrulyOnline ? `<span class="device-platform-tag">${escapeHtml(getPresenceEntry(fn)?.device || "ПК")}</span>` : ""}
                     </div>
                     <div class="dm-row-sub" style="font-size:0.71rem;color:${activeGame ? 'var(--green)' : (isTrulyOnline ? 'var(--text-muted)' : '#80848e')};font-weight:${activeGame ? '600' : '400'};">
                       ${escapeHtml(subText)}
