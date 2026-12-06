@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 const { execSync } = require("child_process");
+const vm = require("node:vm");
 
 const rootDir = path.resolve(__dirname, "..");
 let passed = 0;
@@ -211,7 +212,38 @@ async function runAllTests() {
   });
 
 
-  // 14. Проверка полного комплекта всех 64 модулей из видеоролика (v31.10.10 .. v31.21.0) и Pre-Body защиты от раздвоения
+  // 14. Validate incoming call records before they can open the incoming-call UI.
+  await runTest("Валидация входящих DM-звонков: пара пользователей, состояние, тип и срок действия", () => {
+    const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    const start = html.indexOf("function isValidIncomingDmCall(");
+    const end = html.indexOf("\n    // Check for incoming DM calls", start);
+    assert.ok(start >= 0 && end > start, "Валидатор входящих звонков должен существовать перед обработчиком");
+    const source = html.slice(start, end);
+    const api = vm.runInNewContext(source + "\n({ isValidIncomingDmCall })", { Date });
+    const now = 1800000000000;
+    const validCall = { caller: "alice", callee: "bob", state: "calling", type: "voice", ts: now };
+
+    assert.strictEqual(api.isValidIncomingDmCall(validCall, "alice_bob", "bob", now), true);
+    assert.strictEqual(api.isValidIncomingDmCall(validCall, "alice_charlie", "bob", now), false,
+      "ключ Firebase должен соответствовать указанной паре пользователей");
+    assert.strictEqual(api.isValidIncomingDmCall(validCall, "alice_bob", "charlie", now), false,
+      "запись для другого получателя не должна вызывать звонок");
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, caller: "" }, "alice_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, callee: null }, "alice_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, caller: "bob" }, "bob_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, type: "data" }, "alice_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, state: "connected" }, "alice_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, ts: now - 180000 }, "alice_bob", "bob", now), false);
+    assert.strictEqual(api.isValidIncomingDmCall({ ...validCall, ts: now + 6000 }, "alice_bob", "bob", now), false);
+
+    const handlerStart = html.indexOf("async function checkIncomingDmCalls()");
+    const handlerEnd = html.indexOf("registerMarkensInterval(() => {", handlerStart);
+    assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "Обработчик входящих звонков должен существовать");
+    assert.ok(html.slice(handlerStart, handlerEnd).includes("isValidIncomingDmCall(call, cId, currentUser.name, now)"),
+      "Перед показом звонка должен вызываться валидатор");
+  });
+
+  // 15. Проверка полного комплекта всех 64 модулей из видеоролика (v31.10.10 .. v31.21.0) и Pre-Body защиты от раздвоения
   await runTest("Полный комплект всех функций из видеоролика (v31.10.10 .. v31.21.0) и Pre-Body защита markensPreBodyDedupGuard", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const requiredVideoTokens = [
