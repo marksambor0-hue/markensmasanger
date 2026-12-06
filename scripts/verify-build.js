@@ -257,7 +257,7 @@ async function runAllTests() {
     const source = html.slice(start, end);
     const api = vm.runInNewContext(source + "\n({ isValidIncomingDmCall })", { Date });
     const now = 1800000000000;
-    const validCall = { caller: "alice", callee: "bob", state: "calling", type: "voice", ts: now };
+    const validCall = { caller: "alice", callee: "bob", state: "calling", type: "voice", ts: now, callHmac: "a".repeat(32) };
 
     assert.strictEqual(api.isValidIncomingDmCall(validCall, "alice_bob", "bob", now), true);
     assert.strictEqual(api.isValidIncomingDmCall(validCall, "alice_charlie", "bob", now), false,
