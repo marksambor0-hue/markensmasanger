@@ -59,6 +59,14 @@ async function runAllTests() {
     assert.strictEqual(preloadVersion[1], pkg.version);
     assert.strictEqual(Number(embeddedTs[1]), Number(mainTs[1]));
     assert.strictEqual(Number(embeddedTs[1]), Number(preloadTs[1]));
+    const embeddedFilesMatch = html.match(/const EMBEDDED_GITHUB_PROJECT_FILES = (\\{[\\s\\S]*?\\});/);
+    assert.ok(embeddedFilesMatch, "Встроенная копия файлов проекта должна существовать");
+    const embeddedFiles = JSON.parse(embeddedFilesMatch[1]);
+    assert.strictEqual(JSON.parse(embeddedFiles["package.json"]).version, pkg.version,
+      "Встроенный package.json должен совпадать с релизной версией");
+    assert.ok(embeddedFiles["main.js"].includes("dialog.showMessageBox") &&
+      embeddedFiles["main.js"].includes("isAllowedMarkensPermission"),
+      "Экспортируемая копия main.js должна содержать актуальную политику разрешений и выбор источника экрана");
   });
 
   // 4. Синхронизация версии приложения и конфигурации GitHub Releases auto-updater.
@@ -108,6 +116,7 @@ async function runAllTests() {
     assert.ok(mainCode.includes("session.defaultSession.setPermissionCheckHandler"));
     assert.ok(mainCode.includes("callback(allowed)"), "Unknown permissions must be denied");
     assert.ok(mainCode.includes("dialog.showMessageBox"), "Screen sharing must show a native source picker");
+    assert.ok(mainCode.includes("request.userGesture === false"), "Screen sharing must reject requests without an active user gesture");
     assert.ok(mainCode.includes("callback(null)"), "Canceled screen sharing must be denied");
     assert.ok(!mainCode.includes("callback({ video: sources[0]"), "Screen sharing must never silently select the first source");
   });
