@@ -1,13 +1,38 @@
 let electronMod = {};
 try { electronMod = require('electron'); } catch (_e) {}
-const { app, BrowserWindow, globalShortcut, Tray, Menu, nativeImage, session, desktopCapturer, ipcMain, shell, Notification } = electronMod;
+const { app, BrowserWindow, globalShortcut, Tray, Menu, nativeImage, session, desktopCapturer, ipcMain, shell, Notification, dialog } = electronMod;
 const path = require('path');
 const fs = require('fs');
 const https = require('https');
 const { exec } = require('child_process');
 
-const APP_BUNDLED_VERSION = '31.21.2';
-const APP_BUNDLED_TS = 1801500000002;
+const APP_BUNDLED_VERSION = '31.21.3';
+const APP_BUNDLED_TS = 1801500000003;
+
+const MARKENS_ALLOWED_RENDERER_PERMISSIONS = new Set([
+  'media',
+  'display-capture',
+  'notifications',
+  'clipboard-write',
+  'clipboard-sanitized-write'
+]);
+
+function isLocalMarkensFileUrl(urlValue) {
+  const raw = String(urlValue || '').trim();
+  if (raw === 'file://') return true;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'file:' && !parsed.host;
+  } catch (_e) {
+    return false;
+  }
+}
+
+function isAllowedMarkensPermission(permission, requestingUrl, trustedMainWindow, isMainFrame = true) {
+  if (!trustedMainWindow || isMainFrame === false) return false;
+  if (!MARKENS_ALLOWED_RENDERER_PERMISSIONS.has(String(permission || ''))) return false;
+  return isLocalMarkensFileUrl(requestingUrl);
+}
 const FIREBASE_OTA_DB = 'https://markenschatik-default-rtdb.europe-west1.firebasedatabase.app';
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/marksambor0-hue/markensmasanger/main';
 const NETLIFY_LIVE_INDEX = 'https://markensmesenger.netlify.app/index.html';
@@ -408,11 +433,32 @@ function createWindow() {
     mainWindow.show();
   });
 
-  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
-    callback(true);
+  // Only grant the small set of permissions required by the trusted local MARKENS renderer.
+  // Never grant permissions to remote pages, pop-up windows, or embedded third-party frames.
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details = {}) => {
+    const requestingUrl = details.requestingUrl ||
+      (webContents && typeof webContents.getURL === 'function' ? webContents.getURL() : '');
+    const isTrustedWindow = Boolean(mainWindow && !mainWindow.isDestroyed() && webContents === mainWindow.webContents);
+    const allowed = isAllowedMarkensPermission(
+      permission,
+      requestingUrl,
+      isTrustedWindow,
+      details.isMainFrame
+    );
+    callback(allowed);
   });
 
-  session.defaultSession.setPermissionCheckHandler(() => true);
+  session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details = {}) => {
+    const isTrustedWindow = webContents
+      ? Boolean(mainWindow && !mainWindow.isDestroyed() && webContents === mainWindow.webContents)
+      : permission === 'notifications';
+    return isAllowedMarkensPermission(
+      permission,
+      requestingOrigin,
+      isTrustedWindow,
+      details.isMainFrame
+    );
+  });
 
   // Strip Mark-of-the-Web (Zone.Identifier) on completed downloads in Windows so files never show "Подозрительный файл"
   session.defaultSession.on('will-download', (_event, item) => {
@@ -428,14 +474,62 @@ function createWindow() {
     });
   });
 
-  session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
-    desktopCapturer.getSources({ types: ['screen', 'window'] }).then((sources) => {
-      if (sources && sources.length > 0) {
-        callback({ video: sources[0], audio: 'loopback' });
-      } else {
-        callback({});
+  session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+    try {
+      const frameUrl = request && request.frame && request.frame.url ? request.frame.url : '';
+      const origin = request && request.securityOrigin ? request.securityOrigin : '';
+      if (!request || request.userGesture === false ||
+          !isLocalMarkensFileUrl(origin) || !isLocalMarkensFileUrl(frameUrl) ||
+          !mainWindow || mainWindow.isDestroyed()) {
+        callback(null);
+        return;
       }
-    }).catch(() => callback({}));
+
+      const sources = await desktopCapturer.getSources({
+        types: ['screen', 'window'],
+        thumbnailSize: { width: 160, height: 90 },
+        fetchWindowIcons: true
+      });
+      if (!Array.isArray(sources) || sources.length === 0) {
+        callback(null);
+        return;
+      }
+
+      // Never silently capture sources[0]: let the user choose a monitor or window.
+      // Keep the native prompt compact so it remains usable on Windows.
+      const choices = sources.slice(0, 4);
+      const buttons = choices.map((source, index) => {
+        const label = String(source && source.name ? source.name : 'Окно').replace(/[\r\n]+/g, ' ').slice(0, 72);
+        return (index + 1) + '. ' + label;
+      });
+      const cancelId = buttons.length;
+      buttons.push('Отмена');
+
+      const answer = await dialog.showMessageBox(mainWindow, {
+        type: 'question',
+        title: 'Демонстрация экрана — MARKENS',
+        message: 'Выберите экран или окно, которое увидит собеседник.',
+        detail: request.audioRequested
+          ? 'Вместе с изображением будет доступен звук компьютера.'
+          : 'Будет передаваться только изображение.',
+        buttons,
+        defaultId: 0,
+        cancelId,
+        noLink: true
+      });
+
+      const selectedIndex = Number(answer && answer.response);
+      if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= choices.length) {
+        callback(null);
+        return;
+      }
+
+      const captureOptions = { video: choices[selectedIndex] };
+      if (request.audioRequested) captureOptions.audio = 'loopback';
+      callback(captureOptions);
+    } catch (_captureError) {
+      callback(null);
+    }
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -989,5 +1083,7 @@ module.exports = {
   isNewerBuild,
   resolveBestStartupHtmlPath,
   writeOtaHtmlAtomically,
-  rollbackBrokenOta
+  rollbackBrokenOta,
+  isLocalMarkensFileUrl,
+  isAllowedMarkensPermission
 };
