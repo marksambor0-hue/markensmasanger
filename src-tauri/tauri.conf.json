@@ -1,6 +1,6 @@
 {
   "productName": "MARKENS",
-  "version": "31.21.3",
+  "version": "31.21.4",
   "identifier": "com.markens.messenger",
   "build": {
     "frontendDist": "../"
