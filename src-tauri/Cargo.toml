@@ -1,6 +1,6 @@
 [package]
 name = "markens-rust-core"
-version = "31.21.3"
+version = "31.21.4"
 edition = "2021"
 description = "MARKENS Messenger Native Rust Core (Tauri v2 + WebAssembly Audio DSP & E2EE Cipher)"
 authors = ["markens"]
