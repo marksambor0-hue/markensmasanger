@@ -1,7 +1,7 @@
 {
   "name": "markens-messenger",
-  "version": "31.21.3",
-  "description": "MARKENS Messenger v31.21.3 — ограниченные Electron-разрешения и безопасный выбор окна для демонстрации экрана",
+  "version": "31.21.4",
+  "description": "MARKENS v31.21.4 — единые SVG-иконки, обновлённый тёмный интерфейс и доработанные визуальные состояния.",
   "main": "main.js",
   "author": "markens",
   "license": "MIT",
