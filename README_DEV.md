@@ -1,12 +1,25 @@
-# MARKENS Messenger v31.21.0 (Windows 10/11 x64 + Dual-Engine Auto-Updater)
+# MARKENS Messenger v31.21.1 — Windows 10/11 x64
 
-## Система автообновлений без переустановки (v31.21.0, `CURRENT_SCRIPT_TS = 1801500000000`)
-1. **Мгновенный 3-канальный OTA (обновление за 2–4 секунды без переустановки .exe)**:
-   - **Канал 1 (Firebase RTDB + Realtime SSE):** открытые клиенты узнают о новом релизе менее чем за 1 секунду, проверяют криптоподпись и *реальную* встроенную версию HTML (`isPayloadGenuinelyNewer`), атомарно сохраняют `userData/ota_latest_index.html` и плавно перезагружают окно с сохранением открытого чата.
-   - **Канал 2 (GitHub `main`):** даже если просто обновить `index.html` и `package.json` в репозитории `marksambor0-hue/markensmasanger`, установленные `.exe` сами подтянут свежую версию.
-   - **Канал 3 (Netlify):** резервная автосинхронизация с `https://markensmesenger.netlify.app/index.html`.
-   - **Защита от сбоя (Crash Rollback):** `ota_meta.json` + `ota_prev_index.html` + подтверждение `confirmOtaBootHealthy` гарантируют автоматический откат, если загрузка пойдёт не так.
-   - **Бережность к звонкам:** во время звонка или войса обновление никогда не разрывает связь, а ждёт его окончания.
-2. **Полное автообновление `.exe` (`electron-updater` + GitHub Actions)**:
-   - Включён `autoDownload = true` и `autoInstallOnAppQuit = true`, а также живая зелёная плашка прогресса и кнопка «Перезапустить и установить».
-   - Добавлен `.github/workflows/build-windows.yml`, который при пуше собирает `MARKENS_Setup.exe`, `MARKENS_Portable.exe` и `latest.yml` прямо в GitHub Releases.
+## Что изменено
+- Исправлена проверка входящих личных звонков: перед показом вызова приложение сверяет звонящего, получателя, ключ пары, состояние, тип и время записи.
+- Сохранены текущий интерфейс, Firebase, чаты, друзья, VORTEX, голосовые комнаты и WebRTC.
+- Синхронизированы версия Electron, preload, HTML OTA и Rust/Tauri metadata.
+
+## Автоматические обновления
+MARKENS использует два независимых канала:
+
+1. **HTML OTA:** приложение проверяет Firebase и GitHub Raw при запуске, затем примерно каждые 90 секунд. Обновляется renderer-код без скачивания нового установщика. Есть атомарная запись и откат при неудачном старте.
+2. **Полный Windows-релиз:** Electron `electron-updater` проверяет GitHub Releases после запуска и далее каждые 30 минут. Обновления скачиваются автоматически, а установщик применяется при выходе из приложения. Релиз содержит `latest.yml`, Setup, Portable и `.blockmap`.
+
+При push в `main` GitHub Actions запускает `npm test`, собирает Windows x64 Setup и Portable и публикует GitHub Release.
+
+## Восстановление приложения
+Открой GitHub Releases:
+https://github.com/marksambor0-hue/markensmasanger/releases/latest
+
+Скачай `MARKENS_Setup_<version>.exe` для обычной установки или `MARKENS_Portable_<version>.exe` для запуска без установки.
+
+## Проверки и ограничения
+- `npm test` проверяет синтаксис, основные функции, согласованность версий и механизм публикации обновлений.
+- Зелёный CI подтверждает тесты и сборку, но не заменяет проверку микрофона, камеры, Firebase и реальных звонков между устройствами.
+- Gemini-автоматизация отключена. Изменения делаются отдельными ветками и проверяются Windows CI до публикации.

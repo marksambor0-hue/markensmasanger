@@ -1,6 +1,6 @@
 {
   "productName": "MARKENS",
-  "version": "31.13.0",
+  "version": "31.21.1",
   "identifier": "com.markens.messenger",
   "build": {
     "frontendDist": "../"
@@ -8,7 +8,7 @@
   "app": {
     "windows": [
       {
-        "title": "MARKENS v31.13.0 (Rust Core)",
+        "title": "MARKENS v31.21.1 (Rust Core)",
         "width": 1280,
         "height": 820,
         "minWidth": 940,
