@@ -126,7 +126,28 @@ async function runAllTests() {
     assert.ok(!mainCode.includes("callback({ video: sources[0]"), "Screen sharing must never silently select the first source");
   });
 
-  // 7. Модульный тест MarkensUpdaterService и загрузчика ota_latest_index.html в main.js
+  // 7. Realtime SSE should suppress frequent fallback reads while reconnecting quickly when disconnected.
+  await runTest("Звонки: резервный опрос реже при рабочем SSE и быстрое восстановление при потере SSE", () => {
+    const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    const start = html.indexOf("function isDmCallsFallbackCheckDue(");
+    const end = html.indexOf("\n    window.isDmCallsFallbackCheckDue", start);
+    assert.ok(start >= 0 && end > start, "Helper for adaptive calls fallback polling must exist");
+    const source = html.slice(start, end);
+    const api = vm.runInNewContext(source + "\n({ isDmCallsFallbackCheckDue })", {});
+    assert.strictEqual(api.isDmCallsFallbackCheckDue(true, 1000, 15999), false,
+      "A connected SSE stream should not trigger another poll before 15 seconds");
+    assert.strictEqual(api.isDmCallsFallbackCheckDue(true, 1000, 16000), true);
+    assert.strictEqual(api.isDmCallsFallbackCheckDue(false, 1000, 2999), false,
+      "Disconnected SSE should retain a 2-second fallback cadence");
+    assert.strictEqual(api.isDmCallsFallbackCheckDue(false, 1000, 3000), true);
+    assert.strictEqual(api.isDmCallsFallbackCheckDue(true, 0, 5000), true,
+      "A first safety poll should happen immediately");
+    assert.ok(html.includes('es.addEventListener("open", () => { window.__dmCallsSseConnected = true; })'));
+    assert.ok(html.includes('window.__dmCallsSseConnected = false;'));
+    assert.ok(html.includes("isDmCallsFallbackCheckDue(window.__dmCallsSseConnected"));
+  });
+
+  // 8. Модульный тест MarkensUpdaterService и загрузчика ota_latest_index.html в main.js
   await runTest("Модульный тест MarkensUpdaterService и загрузчика resolveBestStartupHtmlPath в main.js", async () => {
     const { MarkensUpdaterService, compareSemVer, extractScriptTimestampFromHtml, isValidOtaHtmlDocument } = require(path.join(rootDir, "main.js"));
     assert.strictEqual(compareSemVer("31.21.3", "31.10.23"), 1);
@@ -150,7 +171,7 @@ async function runAllTests() {
     assert.strictEqual(svc.quitAndInstall(), true);
   });
 
-  // 8. Интеграционный тест синтаксической валидности встроенного JS в index.html
+  // 9. Интеграционный тест синтаксической валидности встроенного JS в index.html
   await runTest("Интеграционный тест UI-клиента (index.html): синтаксическая валидность встроенного JS", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const m = html.match(/<script>([\s\S]*?)<\/script>/i);
@@ -158,7 +179,7 @@ async function runAllTests() {
     new Function(m[1]);
   });
 
-  // 9. Проверка реального монтирования OTA-обновлений без фальшивой подмены версии (Root-Cause Fix #1)
+  // 10. Проверка реального монтирования OTA-обновлений без фальшивой подмены версии (Root-Cause Fix #1)
   await runTest("Исправление вечного цикла и подмены версии OTA (v31.21.3): реальное монтирование cachedOtaHtml и ota_latest_index.html", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const mainCode = fs.readFileSync(path.join(rootDir, "main.js"), "utf8");
@@ -168,7 +189,7 @@ async function runAllTests() {
     assert.ok(mainCode.includes("ota_latest_index.html") && mainCode.includes("writeOtaHtmlAtomically") && mainCode.includes("rollbackBrokenOta"), "main.js обязан атомарно сохранять OTA с защитой от сбоя и откатом");
   });
 
-  // 10. Проверка полной изоляции аккаунтов, друзей и личных переписок dm_* (Root-Cause Fix #2)
+  // 11. Проверка полной изоляции аккаунтов, друзей и личных переписок dm_* (Root-Cause Fix #2)
   await runTest("Полная изоляция аккаунтов и ЛС (v31.21.3): старт с Гостя, getAccountScopedStorageKey, canCurrentUserAccessChannel и сброс пустых друзей", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     const rulesObj = JSON.parse(fs.readFileSync(path.join(rootDir, "database.rules.json"), "utf8"));
@@ -209,7 +230,7 @@ async function runAllTests() {
     assert.strictEqual(wasm_voice_energy_sum(0, 4), 60);
   });
 
-  // 12. Проверка отсутствия APK / Android / мобильной нижней панели и нативных prompt/confirm/alert
+  // 13. Проверка отсутствия APK / Android / мобильной нижней панели и нативных prompt/confirm/alert
   await runTest("Чистота ПК-интерфейса (v31.21.3): отсутствие APK/Android, мобильной панели и блокирующих prompt/alert", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(!/\b(?:android|webapk|apk)\b|androidInstallModal|androidBottomNav|btnInstallAndroidWebApk/i.test(html), "В коде ПК-приложения index.html не должно быть никаких упоминаний Android или APK!");
