@@ -6,8 +6,8 @@ const fs = require('fs');
 const https = require('https');
 const { exec } = require('child_process');
 
-const APP_BUNDLED_VERSION = '31.21.0';
-const APP_BUNDLED_TS = 1801500000000;
+const APP_BUNDLED_VERSION = '31.21.1';
+const APP_BUNDLED_TS = 1801500000001;
 const FIREBASE_OTA_DB = 'https://markenschatik-default-rtdb.europe-west1.firebasedatabase.app';
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/marksambor0-hue/markensmasanger/main';
 const NETLIFY_LIVE_INDEX = 'https://markensmesenger.netlify.app/index.html';
