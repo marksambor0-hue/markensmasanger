@@ -100,6 +100,14 @@ async function runAllTests() {
     assert.ok(!html.includes('>📢 Горн</button>'), "В панели звуков не должно быть emoji-иконок");
   });
 
+  // Renderer navigation must remain inside the trusted desktop shell.
+  await runTest("Electron blocks renderer navigation and embedded webviews", () => {
+    const mainCode = fs.readFileSync(path.join(rootDir, "main.js"), "utf8");
+    assert.ok(mainCode.includes("webContents.on('will-navigate'"), "Renderer navigation must be intercepted");
+    assert.ok(mainCode.includes("webContents.on('will-attach-webview'"), "Embedded webviews must be blocked");
+    assert.ok(mainCode.includes("shell.openExternal(parsed.toString())"), "External HTTP(S) links must leave the app shell");
+  });
+
   // 5. Проверка безопасности Electron (contextIsolation, nodeIntegration, sandbox)
   await runTest("Безопасность Electron в main.js: contextIsolation: true, nodeIntegration: false, sandbox: true", () => {
     const mainCode = fs.readFileSync(path.join(rootDir, "main.js"), "utf8");
