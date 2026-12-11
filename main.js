@@ -555,6 +555,20 @@ function createWindow() {
     }
     return { action: 'deny' };
   });
+  // Prevent the trusted renderer from navigating away or embedding remote webviews.
+  // External HTTP(S) links are opened in the user's default browser instead.
+  mainWindow.webContents.on('will-navigate', (event, navigationUrl) => {
+    event.preventDefault();
+    try {
+      const parsed = new URL(String(navigationUrl || ''));
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        shell.openExternal(parsed.toString()).catch(() => {});
+      }
+    } catch (_navigationError) {}
+  });
+  mainWindow.webContents.on('will-attach-webview', (event) => {
+    event.preventDefault();
+  });
 
   // Crash-rollback protection if an unverified OTA HTML fails to load
   const handleBootFailure = () => {
