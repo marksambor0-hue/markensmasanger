@@ -19,11 +19,11 @@ if (!root || typeof root !== "object") {
 const findings = [];
 const isGranted = (value) => value === true || value === "true";
 const hasAuthUidCheck = (value) =>
-  typeof value === "string" && /auth\\.uid/.test(value);
+  typeof value === "string" && /auth\.uid/.test(value);
 const isUnconditionalWrite = (value) =>
   isGranted(value) ||
   (typeof value === "string" &&
-    /newData\\.exists\\(\\)\\s*\\|\\|\\s*!newData\\.exists\\(\\)/.test(value));
+    /newData\.exists\(\)\s*\|\|\s*!newData\.exists\(\)/.test(value));
 
 function visit(node, segments = []) {
   if (!node || typeof node !== "object" || Array.isArray(node)) return;
@@ -56,7 +56,7 @@ if (findings.length) {
   for (const finding of findings) {
     console.error(`- ${finding.path || "/"} ${finding.rule}: ${finding.reason} (value: ${JSON.stringify(finding.value)})`);
   }
-  console.error("\\nDo not deploy replacement rules until Firebase Auth migration and emulator tests are complete.");
+  console.error("\nDo not deploy replacement rules until Firebase Auth migration and emulator tests are complete.");
   process.exit(1);
 }
 
