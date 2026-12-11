@@ -479,6 +479,28 @@ async function runAllTests() {
     }
   });
 
+  // 20. Regression guards for client-side attachment and message retry limits.
+  // These are defense-in-depth checks only; authorization and quotas must be enforced server-side.
+  await runTest("Security regression guards: attachment limits, unsafe file types, bounded message retries and request timeouts", () => {
+    const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html.includes("const MAX_CHAT_ATTACHMENT_BYTES = 8 * 1024 * 1024"),
+      "Chat attachments must retain an explicit 8 MiB client-side size ceiling");
+    assert.ok(html.includes("/\\.(svg|html|htm|js|vbs|bat|cmd|exe|msi|scr)$/i.test(file.name || \\"\\")") ||
+      html.includes("file.type === \\"image/svg+xml\\""),
+      "Active content and SVG uploads must be rejected by the attachment picker");
+    assert.ok(html.includes("const MARKENS_MESSAGE_SEND_MAX_ATTEMPTS = 5"),
+      "Message retry attempts must remain bounded");
+    assert.ok(html.includes("Math.min(15000, 1200 * Math.pow(2, attempts - 1))"),
+      "Message retries must use capped exponential backoff");
+    assert.ok(html.includes("fetchWithTimeout(") && html.includes("}, 9000)"),
+      "Message writes must use a bounded request timeout");
+    assert.ok(html.includes("if (Number(message._markensAttempts || 0) >= MARKENS_MESSAGE_SEND_MAX_ATTEMPTS)"),
+      "Retry queue must stop after the configured attempt limit");
+    assert.ok(html.includes("if (!isCurrentUserAuthenticated()") &&
+      html.includes("storeRef !== localChannelStore"),
+      "Queued writes must be scoped to the currently authenticated local account");
+  });
+
   console.log(`🎉 ВСЕ АВТОТЕСТЫ УСПЕШНО ПРОЙДЕНЫ (${passed}/${passed})!`);
   console.log("====================================================================");
 }
